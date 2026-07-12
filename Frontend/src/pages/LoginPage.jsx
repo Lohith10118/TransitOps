@@ -8,18 +8,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const DEMO_ACCOUNTS = [
-  { role: "Fleet Manager", email: "fleet@transitops.io" },
-  { role: "Driver", email: "driver@transitops.io" },
-  { role: "Safety Officer", email: "safety@transitops.io" },
-  { role: "Financial Analyst", email: "finance@transitops.io" },
+  { role: "Fleet Manager", email: "bob@transitops.com" },
+  { role: "Driver", email: "dan@transitops.com" },
+  { role: "Safety Officer", email: "sarah@transitops.com" },
+  { role: "Financial Analyst", email: "anna@transitops.com" },
 ];
 
 export default function LoginPage() {
   const { login, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState("fleet@transitops.io");
-  const [password, setPassword] = useState("demo1234");
+  const [email, setEmail] = useState("bob@transitops.com");
+  const [password, setPassword] = useState("password123");
   const [formError, setFormError] = useState(null);
 
   const truckRef = useRef(null);
@@ -137,13 +137,13 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-5 border-t border-hairline pt-4">
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-text-muted">Demo accounts (password: demo1234)</p>
+          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-text-muted">Demo accounts (password: password123)</p>
           <div className="flex flex-wrap gap-1.5">
             {DEMO_ACCOUNTS.map((a) => (
               <button
                 key={a.email}
                 type="button"
-                onClick={() => { setEmail(a.email); setPassword("demo1234"); }}
+                onClick={() => { setEmail(a.email); setPassword("password123"); }}
                 className="rounded-full border border-hairline bg-surface-raised px-2.5 py-1 text-xs text-text-muted transition-colors hover:text-teal"
               >
                 {a.role}

@@ -11,6 +11,7 @@ import TripsPage from "@/pages/TripsPage";
 import MaintenancePage from "@/pages/MaintenancePage";
 import FuelExpensesPage from "@/pages/FuelExpensesPage";
 import ReportsPage from "@/pages/ReportsPage";
+import SettingsPage from "@/pages/SettingsPage";
 
 export default function App() {
   return (
@@ -72,6 +73,14 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={["Fleet Manager", "Financial Analyst"]}>
                   <ReportsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <ProtectedRoute allowedRoles={["Fleet Manager"]}>
+                  <SettingsPage />
                 </ProtectedRoute>
               }
             />

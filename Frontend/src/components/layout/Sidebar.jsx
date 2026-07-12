@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import {
-  LayoutDashboard, Truck, Users, Route, Wrench, Fuel, BarChart3, LogOut, Sun, Moon,
+  LayoutDashboard, Truck, Users, Route, Wrench, Fuel, BarChart3, LogOut, Sun, Moon, Settings
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -14,10 +14,11 @@ const NAV_ITEMS = [
   { to: "/maintenance", label: "Maintenance", icon: Wrench },
   { to: "/fuel-expenses", label: "Fuel & Expenses", icon: Fuel },
   { to: "/reports", label: "Reports", icon: BarChart3 },
+  { to: "/settings", label: "Settings", icon: Settings },
 ];
 
 const ROLE_NAV_MAPPING = {
-  "Fleet Manager": ["/", "/vehicles", "/drivers", "/trips", "/maintenance", "/fuel-expenses", "/reports"],
+  "Fleet Manager": ["/", "/vehicles", "/drivers", "/trips", "/maintenance", "/fuel-expenses", "/reports", "/settings"],
   "Driver": ["/", "/trips"],
   "Safety Officer": ["/", "/vehicles", "/drivers", "/maintenance"],
   "Financial Analyst": ["/", "/fuel-expenses", "/reports"],

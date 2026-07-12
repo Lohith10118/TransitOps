@@ -10,7 +10,7 @@ const poolConfig = {
   database: process.env.DB_NAME,
   max: parseInt(process.env.DB_MAX_CONNECTIONS || '20', 10),
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
+  connectionTimeoutMillis: 10000,
 };
 
 // Override config if connection string exists

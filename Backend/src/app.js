@@ -80,6 +80,11 @@ app.use('/api/expenses', expenseRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/analytics', analyticsRoutes);
 
+// Mock route for trips to prevent 404 on frontend dashboard
+app.get('/api/trips', (req, res) => {
+  res.json({ success: true, data: [] });
+});
+
 // 8. 404 Route handler
 app.use('*', (req, res, next) => {
   next(new NotFoundError(`Resource path '${req.originalUrl}' does not exist on this server`));

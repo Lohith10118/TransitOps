@@ -39,7 +39,7 @@ async function request(url, options = {}) {
 
 // ---------------- Auth ----------------
 export async function login(email, password) {
-  const res = await request("/api/login", {
+  const res = await request("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
   });
@@ -195,11 +195,11 @@ export async function closeMaintenance(id) {
 
 // ---------------- Fuel & Expenses ----------------
 export async function getFuelLogs() {
-  return request("/api/fuel-logs");
+  return request("/api/fuel");
 }
 
 export async function addFuelLog(payload) {
-  return request("/api/fuel-logs", {
+  return request("/api/fuel", {
     method: "POST",
     body: JSON.stringify(payload),
   });
@@ -225,7 +225,7 @@ export async function getOperationalCost(vehicleId) {
 }
 
 export async function getDashboardStats() {
-  return request("/api/dashboard-stats");
+  return request("/api/dashboard/kpis");
 }
 
 // ---------------- Fuel Prices ----------------
