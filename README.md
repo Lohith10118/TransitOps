@@ -6,6 +6,11 @@ This repository is a two-app workspace:
 
 - Backend: Node.js + Express + PostgreSQL
 - Frontend: React + Vite + Tailwind CSS
+Deployed URL --
+## 🚀 Live Demo
+
+You can view and interact with the deployed project here:  
+👉 **[Live Application Link](transitops-psi-ashen.vercel.app)**
 
 ## What TransitOps Covers
 
