@@ -2,55 +2,49 @@ const BaseRepository = require('./base.repository');
 
 class MaintenanceRepository extends BaseRepository {
   /**
-   * Create an active maintenance log
-   * @param {object} data 
-   * @returns {Promise<object>} Maintenance row
+   * Create an open maintenance log
    */
-  async create({ vehicle_id, description }) {
+  async create({ vehicle_id, type, notes }) {
     const sql = `
-      INSERT INTO maintenance_logs (vehicle_id, description, status)
-      VALUES ($1, $2, 'Active')
-      RETURNING id, vehicle_id, description, status, cost, started_at;
+      INSERT INTO maintenance_logs (vehicle_id, type, notes, status)
+      VALUES ($1, $2, $3, 'Open')
+      RETURNING id, vehicle_id, type, notes, status, cost, started_at;
     `;
-    const result = await this.db.query(sql, [vehicle_id, description]);
+    const result = await this.db.query(sql, [vehicle_id, type, notes]);
     return result.rows[0];
   }
 
   /**
-   * Find a log by ID
-   * @param {string} id 
-   * @returns {Promise<object|null>} Maintenance details
+   * Find a log by ID with vehicle details
    */
   async findById(id) {
     const sql = `
-      SELECT id, vehicle_id, description, status, cost, started_at, completed_at
-      FROM maintenance_logs
-      WHERE id = $1;
+      SELECT 
+        m.id, m.vehicle_id, m.type, m.notes, m.status, m.cost, m.started_at, m.completed_at,
+        v.model AS vehicle_model, v.registration_number AS vehicle_reg_no
+      FROM maintenance_logs m
+      JOIN vehicles v ON m.vehicle_id = v.id
+      WHERE m.id = $1;
     `;
     const result = await this.db.query(sql, [id]);
     return result.rows[0] || null;
   }
 
   /**
-   * Check if a vehicle has any currently active maintenance log
-   * @param {string} vehicleId 
-   * @returns {Promise<object|null>} Active maintenance details
+   * Check if a vehicle has any currently open maintenance log
    */
   async findActiveByVehicleId(vehicleId) {
     const sql = `
-      SELECT id, vehicle_id, description, status, cost, started_at
+      SELECT id, vehicle_id, type, notes, status, cost, started_at
       FROM maintenance_logs
-      WHERE vehicle_id = $1 AND status = 'Active';
+      WHERE vehicle_id = $1 AND status = 'Open';
     `;
     const result = await this.db.query(sql, [vehicleId]);
     return result.rows[0] || null;
   }
 
   /**
-   * Update maintenance details (e.g. cost, completion status)
-   * @param {string} id 
-   * @param {object} updates 
-   * @returns {Promise<object>} Updated row
+   * Update maintenance details
    */
   async update(id, updates) {
     const fields = [];
@@ -67,7 +61,7 @@ class MaintenanceRepository extends BaseRepository {
       UPDATE maintenance_logs
       SET ${fields.join(', ')}
       WHERE id = $1
-      RETURNING id, vehicle_id, description, status, cost, started_at, completed_at;
+      RETURNING id, vehicle_id, type, notes, status, cost, started_at, completed_at;
     `;
 
     const result = await this.db.query(sql, [id, ...values]);
@@ -75,29 +69,30 @@ class MaintenanceRepository extends BaseRepository {
   }
 
   /**
-   * Get maintenance logs with optional status and vehicle filters
-   * @param {object} filters 
-   * @returns {Promise<Array>} List of maintenance records
+   * Get maintenance logs with optional status and vehicle filters, joining vehicle name and plate
    */
   async findAll(filters = {}) {
     let sql = `
-      SELECT id, vehicle_id, description, status, cost, started_at, completed_at
-      FROM maintenance_logs
+      SELECT 
+        m.id, m.vehicle_id, m.type, m.notes, m.status, m.cost, m.started_at, m.completed_at,
+        v.model AS vehicle_model, v.registration_number AS vehicle_reg_no
+      FROM maintenance_logs m
+      JOIN vehicles v ON m.vehicle_id = v.id
       WHERE 1=1
     `;
     const params = [];
 
     if (filters.vehicle_id) {
       params.push(filters.vehicle_id);
-      sql += ` AND vehicle_id = $${params.length}`;
+      sql += ` AND m.vehicle_id = $${params.length}`;
     }
 
     if (filters.status) {
       params.push(filters.status);
-      sql += ` AND status = $${params.length}`;
+      sql += ` AND m.status = $${params.length}`;
     }
 
-    sql += ' ORDER BY started_at DESC;';
+    sql += ' ORDER BY m.started_at DESC;';
     const result = await this.db.query(sql, params);
     return result.rows;
   }

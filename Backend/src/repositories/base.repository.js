@@ -1,9 +1,9 @@
-const { pool } = require('../config/db');
+const db = require('../config/db');
 
 class BaseRepository {
   constructor(client) {
-    // If client is provided, repo uses the transactional client, otherwise uses the global pool
-    this.db = client || pool;
+    // If transactional client is provided, use it. Otherwise, fall back to the db module object (which contains query)
+    this.db = client || db;
   }
 }
 

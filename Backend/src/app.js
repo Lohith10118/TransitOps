@@ -70,15 +70,32 @@ const fuelRoutes = require('./routes/fuel.routes');
 const expenseRoutes = require('./routes/expense.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
 const analyticsRoutes = require('./routes/analytics.routes');
+const tripRoutes = require('./routes/trip.routes');
 
+const asyncHandler = require('./utils/asyncHandler');
+const authController = require('./controllers/auth.controller');
+app.post('/api/login', asyncHandler(authController.login));
 app.use('/api/auth', authRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/drivers', driverRoutes);
 app.use('/api/maintenance', maintenanceRoutes);
 app.use('/api/fuel', fuelRoutes);
+app.use('/api/fuel-logs', fuelRoutes);
 app.use('/api/expenses', expenseRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/dashboard-stats', dashboardRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/trips', tripRoutes);
+
+// Mock Fuel Prices for Frontend UI Rates
+let fuelPrices = { petrol: 105, diesel: 95 };
+app.get('/api/fuel-prices', (req, res) => {
+  res.json({ success: true, data: fuelPrices });
+});
+app.post('/api/fuel-prices', (req, res) => {
+  fuelPrices = req.body;
+  res.json({ success: true, data: fuelPrices });
+});
 
 // 8. 404 Route handler
 app.use('*', (req, res, next) => {

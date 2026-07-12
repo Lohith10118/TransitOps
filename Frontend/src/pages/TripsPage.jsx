@@ -55,6 +55,12 @@ export default function TripsPage() {
 
   const { items: sortedTrips, requestSort, sortConfig } = useSortableData(trips);
 
+  const selectedVehicle = vehicles.find((v) => v.id === form.vehicleId);
+  const cargoWeightVal = Number(form.cargoWeight) || 0;
+  const capacityVal = selectedVehicle ? Number(selectedVehicle.maxLoad) : 0;
+  const isOverloaded = selectedVehicle && cargoWeightVal > capacityVal;
+  const overloadDiff = cargoWeightVal - capacityVal;
+
   async function handleCreate(e) {
     e.preventDefault();
     setError(null);
@@ -167,8 +173,23 @@ export default function TripsPage() {
                       <Input required type="number" value={form.distance} onChange={(e) => setForm({ ...form, distance: e.target.value })} />
                     </div>
                   </div>
+                  {selectedVehicle && (
+                    <div className="rounded-lg border border-hairline bg-surface-raised p-3 text-xs space-y-1">
+                      <div className="text-text-muted flex justify-between"><span>Vehicle Capacity:</span> <span className="font-semibold text-text">{capacityVal} kg</span></div>
+                      <div className="text-text-muted flex justify-between"><span>Cargo Weight:</span> <span className="font-semibold text-text">{cargoWeightVal} kg</span></div>
+                      {isOverloaded ? (
+                        <div className="text-danger font-semibold border-t border-hairline pt-1.5 mt-1.5 flex items-center gap-1">
+                          ✕ Capacity exceeded by {overloadDiff} kg — dispatch blocked
+                        </div>
+                      ) : (
+                        <div className="text-teal font-semibold border-t border-hairline pt-1.5 mt-1.5">
+                          ✓ Cargo weight within vehicle limits
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {error && <p className="text-sm text-danger">{error}</p>}
-                  <DialogFooter><Button type="submit">Create trip</Button></DialogFooter>
+                  <DialogFooter><Button type="submit" disabled={isOverloaded}>Create trip</Button></DialogFooter>
                 </form>
               </DialogContent>
             </Dialog>

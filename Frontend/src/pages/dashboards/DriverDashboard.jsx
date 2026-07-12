@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { getTrips, getDrivers, completeTrip } from "@/services/api";
+import { getTrips, getCurrentDriverProfile, completeTrip } from "@/services/api";
 import { RouteProgress } from "@/components/trip/RouteProgress";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -20,9 +20,7 @@ export default function DriverDashboard() {
 
   function load() {
     setLoading(true);
-    Promise.all([getDrivers(), getTrips()]).then(([drivers, trips]) => {
-      // Find driver profile matching logged-in user name
-      const profile = drivers.find((d) => d.name === user?.name);
+    Promise.all([getCurrentDriverProfile(), getTrips()]).then(([profile, trips]) => {
       setDriverProfile(profile);
 
       if (profile) {
@@ -40,6 +38,9 @@ export default function DriverDashboard() {
         const km = completed.reduce((sum, t) => sum + (t.distance || 0), 0);
         setTotalKm(km);
       }
+      setLoading(false);
+    }).catch(err => {
+      console.error("Error loading driver dashboard:", err);
       setLoading(false);
     });
   }

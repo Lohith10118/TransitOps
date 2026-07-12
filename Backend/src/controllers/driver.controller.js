@@ -20,6 +20,11 @@ class DriverController {
     return sendSuccess(res, result, 'Driver details retrieved successfully');
   };
 
+  getProfile = async (req, res) => {
+    const result = await this.driverService.getDriverByUserId(req.user.id);
+    return sendSuccess(res, result, 'Driver profile retrieved successfully');
+  };
+
   getAvailable = async (req, res) => {
     const result = await this.driverService.getAvailableDrivers();
     return sendSuccess(res, result, 'Available drivers for dispatch retrieved successfully');

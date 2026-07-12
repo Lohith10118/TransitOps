@@ -10,7 +10,7 @@ const poolConfig = {
   database: process.env.DB_NAME,
   max: parseInt(process.env.DB_MAX_CONNECTIONS || '20', 10),
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
+  connectionTimeoutMillis: 10000,
 };
 
 // Override config if connection string exists
@@ -18,7 +18,7 @@ if (process.env.DATABASE_URL) {
   poolConfig.connectionString = process.env.DATABASE_URL;
 }
 
-if (process.env.DB_SSL === 'true') {
+if (process.env.DB_SSL === 'true' || (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('localhost') && !process.env.DATABASE_URL.includes('127.0.0.1'))) {
   poolConfig.ssl = { rejectUnauthorized: false };
 }
 

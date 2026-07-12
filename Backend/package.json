@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "jest --runInBand --detectOpenHandles"
+    "test": "jest --runInBand --detectOpenHandles",
+    "schema": "node database/run-sql.js database/schema.sql",
+    "seed": "node database/run-sql.js database/seed.sql"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

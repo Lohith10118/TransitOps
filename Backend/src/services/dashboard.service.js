@@ -6,7 +6,7 @@ class DashboardService {
   }
 
   /**
-   * Fetch current fleet status metrics
+   * Fetch current fleet status metrics matching frontend dashboard properties
    */
   async getDashboardKpis() {
     const rawCounts = await this.dashboardRepository.getKpiCounts();
@@ -22,19 +22,30 @@ class DashboardService {
     } = rawCounts;
 
     // Calculate dynamic fleet utilization percentage
-    const fleetUtilization = total_vehicles > 0 
-      ? Math.round((active_vehicles / total_vehicles) * 100 * 100) / 100 
+    const utilization = total_vehicles > 0 
+      ? Math.round((active_vehicles / total_vehicles) * 100)
       : 0;
 
+    // Calculate health percentages
+    const activePct = total_vehicles > 0 ? Math.round((active_vehicles / total_vehicles) * 100) : 0;
+    const availablePct = total_vehicles > 0 ? Math.round((available_vehicles / total_vehicles) * 100) : 0;
+    const maintenancePct = total_vehicles > 0 ? Math.round((maintenance_vehicles / total_vehicles) * 100) : 0;
+
+    const fleetHealth = [
+      { label: 'Active', pct: activePct, color: 'var(--color-teal)' },
+      { label: 'Available', pct: availablePct, color: 'var(--color-teal)' },
+      { label: 'In Maintenance', pct: maintenancePct, color: 'var(--color-danger)' },
+    ];
+
     return {
-      totalVehicles: total_vehicles,
-      availableVehicles: available_vehicles,
       activeVehicles: active_vehicles,
-      vehiclesInMaintenance: maintenance_vehicles,
+      availableVehicles: available_vehicles,
+      inMaintenance: maintenance_vehicles,
       activeTrips: active_trips,
       pendingTrips: pending_trips,
       driversOnDuty: drivers_on_duty,
-      fleetUtilization: fleetUtilization,
+      utilization: utilization,
+      fleetHealth: fleetHealth,
     };
   }
 }

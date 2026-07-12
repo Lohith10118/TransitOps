@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Fuel as FuelIcon, Receipt } from "lucide-react";
+import { Plus, Fuel as FuelIcon, Receipt, AlertCircle } from "lucide-react";
 import { getFuelLogs, addFuelLog, getExpenses, addExpense, getVehicles, getFuelPrices, updateFuelPrices } from "@/services/api";
 import { useSortableData } from "@/hooks/useSortableData";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,8 @@ export default function FuelExpensesPage() {
   const [editingPrices, setEditingPrices] = useState(false);
   const [tempPetrol, setTempPetrol] = useState("");
   const [tempDiesel, setTempDiesel] = useState("");
+  const [fuelError, setFuelError] = useState(null);
+  const [expenseError, setExpenseError] = useState(null);
 
   const [fuelForm, setFuelForm] = useState({ vehicleId: "", liters: "", cost: "", date: new Date().toISOString().slice(0, 10) });
   const [expenseForm, setExpenseForm] = useState({ vehicleId: "", type: "Toll", amount: "", date: new Date().toISOString().slice(0, 10) });
@@ -46,16 +48,28 @@ export default function FuelExpensesPage() {
 
   async function handleAddFuel(e) {
     e.preventDefault();
-    await addFuelLog({ ...fuelForm, liters: Number(fuelForm.liters), cost: Number(fuelForm.cost) });
-    setFuelOpen(false);
-    load();
+    setFuelError(null);
+    try {
+      await addFuelLog({ ...fuelForm, liters: Number(fuelForm.liters), cost: Number(fuelForm.cost) });
+      setFuelOpen(false);
+      setFuelForm({ vehicleId: "", liters: "", cost: "", date: new Date().toISOString().slice(0, 10) });
+      load();
+    } catch (err) {
+      setFuelError(err.message);
+    }
   }
 
   async function handleAddExpense(e) {
     e.preventDefault();
-    await addExpense({ ...expenseForm, amount: Number(expenseForm.amount) });
-    setExpenseOpen(false);
-    load();
+    setExpenseError(null);
+    try {
+      await addExpense({ ...expenseForm, amount: Number(expenseForm.amount) });
+      setExpenseOpen(false);
+      setExpenseForm({ vehicleId: "", type: "Toll", amount: "", date: new Date().toISOString().slice(0, 10) });
+      load();
+    } catch (err) {
+      setExpenseError(err.message);
+    }
   }
 
   return (
@@ -127,7 +141,7 @@ export default function FuelExpensesPage() {
           <Card>
             <CardHeader className="flex-row items-center justify-between">
               <CardTitle>Fuel Logs</CardTitle>
-              <Dialog open={fuelOpen} onOpenChange={setFuelOpen}>
+              <Dialog open={fuelOpen} onOpenChange={(val) => { setFuelOpen(val); if (!val) setFuelError(null); }}>
                 <DialogTrigger asChild><Button size="sm"><Plus className="h-3.5 w-3.5" /> Add fuel log</Button></DialogTrigger>
                 <DialogContent>
                   <DialogHeader><DialogTitle>Add fuel log</DialogTitle></DialogHeader>
@@ -162,6 +176,12 @@ export default function FuelExpensesPage() {
                       <div className="space-y-1.5"><Label>Cost (₹)</Label><Input required type="number" value={fuelForm.cost} onChange={(e) => setFuelForm({ ...fuelForm, cost: e.target.value })} /></div>
                       <div className="space-y-1.5"><Label>Date</Label><Input required type="date" value={fuelForm.date} onChange={(e) => setFuelForm({ ...fuelForm, date: e.target.value })} /></div>
                     </div>
+                    {fuelError && (
+                      <div className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                        {fuelError}
+                      </div>
+                    )}
                     <DialogFooter><Button type="submit">Save log</Button></DialogFooter>
                   </form>
                 </DialogContent>
@@ -204,7 +224,7 @@ export default function FuelExpensesPage() {
           <Card>
             <CardHeader className="flex-row items-center justify-between">
               <CardTitle>Other Expenses</CardTitle>
-              <Dialog open={expenseOpen} onOpenChange={setExpenseOpen}>
+              <Dialog open={expenseOpen} onOpenChange={(val) => { setExpenseOpen(val); if (!val) setExpenseError(null); }}>
                 <DialogTrigger asChild><Button size="sm"><Plus className="h-3.5 w-3.5" /> Add expense</Button></DialogTrigger>
                 <DialogContent>
                   <DialogHeader><DialogTitle>Add expense</DialogTitle></DialogHeader>
@@ -228,6 +248,12 @@ export default function FuelExpensesPage() {
                       <div className="space-y-1.5"><Label>Amount (₹)</Label><Input required type="number" value={expenseForm.amount} onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })} /></div>
                       <div className="space-y-1.5"><Label>Date</Label><Input required type="date" value={expenseForm.date} onChange={(e) => setExpenseForm({ ...expenseForm, date: e.target.value })} /></div>
                     </div>
+                    {expenseError && (
+                      <div className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                        {expenseError}
+                      </div>
+                    )}
                     <DialogFooter><Button type="submit">Save expense</Button></DialogFooter>
                   </form>
                 </DialogContent>

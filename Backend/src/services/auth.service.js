@@ -11,12 +11,6 @@ class AuthService {
 
   /**
    * Registers a new user into the platform
-   * @param {object} details
-   * @param {string} details.username
-   * @param {string} details.email
-   * @param {string} details.password
-   * @param {string} details.roleName
-   * @returns {Promise<object>} Created user metadata
    */
   async registerUser({ username, email, password, roleName }) {
     // 1. Check if email already registered
@@ -61,10 +55,6 @@ class AuthService {
 
   /**
    * Authenticates credentials and returns a session token
-   * @param {object} credentials
-   * @param {string} credentials.email
-   * @param {string} credentials.password
-   * @returns {Promise<object>} Token and user summary info
    */
   async loginUser({ email, password }) {
     // 1. Fetch user by email
@@ -108,8 +98,6 @@ class AuthService {
 
   /**
    * Resolve user profile details for a authenticated session
-   * @param {string} id User ID
-   * @returns {Promise<object>} Profile details
    */
   async getUserProfile(id) {
     const user = await this.userRepository.findById(id);

@@ -17,6 +17,9 @@ const authenticate = (req, res, next) => {
     next();
   } catch (error) {
     logger.debug({ error }, 'Authentication check failed');
+    if (error instanceof UnauthorizedError) {
+      return next(error);
+    }
     next(new UnauthorizedError('Invalid or expired authentication token'));
   }
 };

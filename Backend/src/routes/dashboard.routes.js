@@ -7,6 +7,6 @@ const router = express.Router();
 
 const STAFF = ['fleet_manager', 'financial_analyst'];
 
-router.get('/kpis', authenticate, authorizeRoles(...STAFF), asyncHandler(dashboardController.getKpis));
+router.get('/', authenticate, authorizeRoles(...STAFF), asyncHandler(dashboardController.getKpis));
 
 module.exports = router;

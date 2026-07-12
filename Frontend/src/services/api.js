@@ -59,10 +59,9 @@ export async function login(email, password) {
 
   if (res.user.role === 'driver') {
     try {
-      // Temporarily store token so that getDrivers request is authorized
+      // Temporarily store token so that getCurrentDriverProfile request is authorized
       sessionStorage.setItem("transitops.user", JSON.stringify({ token: res.token }));
-      const drivers = await getDrivers();
-      const driver = drivers.find(d => d.user_id === res.user.id);
+      const driver = await getCurrentDriverProfile();
       if (driver) {
         name = driver.name;
       }
@@ -99,6 +98,13 @@ export async function updateVehicle(id, patch) {
   });
 }
 
+export async function updateVehicleStatus(id, status) {
+  return request(`/api/vehicles/${id}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+}
+
 export async function getDispatchableVehicles() {
   const [vehicles, trips] = await Promise.all([getVehicles(), getTrips()]);
   const activeVehicleIds = trips
@@ -112,6 +118,10 @@ export async function getDrivers() {
   return request("/api/drivers");
 }
 
+export async function getCurrentDriverProfile() {
+  return request("/api/drivers/profile");
+}
+
 export async function createDriver(payload) {
   return request("/api/drivers", {
     method: "POST",
@@ -123,6 +133,13 @@ export async function updateDriver(id, patch) {
   return request(`/api/drivers/${id}`, {
     method: "PATCH",
     body: JSON.stringify(patch),
+  });
+}
+
+export async function updateDriverStatus(id, status) {
+  return request(`/api/drivers/${id}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
   });
 }
 

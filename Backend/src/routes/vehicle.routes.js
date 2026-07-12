@@ -24,6 +24,7 @@ router.get('/', authenticate, authorizeRoles(...ALL_STAFF), asyncHandler(vehicle
 router.get('/:id', authenticate, authorizeRoles(...ALL_STAFF), asyncHandler(vehicleController.getById));
 router.post('/', authenticate, authorizeRoles(...MODIFIERS), validate(createVehicleSchema), asyncHandler(vehicleController.create));
 router.put('/:id', authenticate, authorizeRoles(...MODIFIERS), validate(updateVehicleSchema), asyncHandler(vehicleController.update));
+router.patch('/:id', authenticate, authorizeRoles(...MODIFIERS), validate(updateVehicleSchema), asyncHandler(vehicleController.update));
 router.patch('/:id/status', authenticate, authorizeRoles(...STATUS_MODIFIERS), validate(patchStatusSchema), asyncHandler(vehicleController.patchStatus));
 router.delete('/:id', authenticate, authorizeRoles(...MODIFIERS), asyncHandler(vehicleController.delete));
 
