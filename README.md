@@ -8,9 +8,8 @@ This repository is a two-app workspace:
 - Frontend: React + Vite + Tailwind CSS
 Deployed URL --
 ## 🚀 Live Demo
-
 You can view and interact with the deployed project here:  
-👉 **[Live Application Link](transitops-psi-ashen.vercel.app)**
+👉 <a href="https://transitops-psi-ashen.vercel.app" target="_blank" rel="noopener noreferrer">**Live Application Link**</a>
 
 ## What TransitOps Covers
 
