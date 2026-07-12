@@ -14,11 +14,11 @@ ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
 
 -- 2. Insert Users (all password = "password123")
 INSERT INTO users (id, username, email, password_hash, role_id) VALUES
-  ('b1111111-1111-1111-1111-111111111111', 'manager_bob',   'bob@transitops.com',   '$2a$10$rSo2/cHKDvqb2GR2pOX3Ce.CsJe5eC0dkLCbbOL0BVugvayrX1HCO', 1),
-  ('b2222222-2222-2222-2222-222222222222', 'driver_dan',    'dan@transitops.com',   '$2a$10$rSo2/cHKDvqb2GR2pOX3Ce.CsJe5eC0dkLCbbOL0BVugvayrX1HCO', 2),
+  ('b1111111-1111-1111-1111-111111111111', 'manager_lohith',   'lohith@transitops.com',   '$2a$10$rSo2/cHKDvqb2GR2pOX3Ce.CsJe5eC0dkLCbbOL0BVugvayrX1HCO', 1),
+  ('b2222222-2222-2222-2222-222222222222', 'driver_akhil',    'akhil@transitops.com',   '$2a$10$rSo2/cHKDvqb2GR2pOX3Ce.CsJe5eC0dkLCbbOL0BVugvayrX1HCO', 2),
   ('b3333333-3333-3333-3333-333333333333', 'safety_sarah',  'sarah@transitops.com', '$2a$10$rSo2/cHKDvqb2GR2pOX3Ce.CsJe5eC0dkLCbbOL0BVugvayrX1HCO', 3),
   ('b4444444-4444-4444-4444-444444444444', 'analyst_anna',  'anna@transitops.com',  '$2a$10$rSo2/cHKDvqb2GR2pOX3Ce.CsJe5eC0dkLCbbOL0BVugvayrX1HCO', 4),
-  ('b5555555-5555-5555-5555-555555555555', 'driver_dave',   'dave@transitops.com',  '$2a$10$rSo2/cHKDvqb2GR2pOX3Ce.CsJe5eC0dkLCbbOL0BVugvayrX1HCO', 2)
+  ('b5555555-5555-5555-5555-555555555555', 'driver_girish',   'girish@transitops.com',  '$2a$10$rSo2/cHKDvqb2GR2pOX3Ce.CsJe5eC0dkLCbbOL0BVugvayrX1HCO', 2)
 ON CONFLICT (id) DO UPDATE SET
   email         = EXCLUDED.email,
   password_hash = EXCLUDED.password_hash;
@@ -96,24 +96,20 @@ ON CONFLICT (id) DO UPDATE SET
   status      = EXCLUDED.status;
 
 -- 6. Insert Maintenance Logs
--- Note: 'description' column is included for backward compatibility with live DB NOT NULL constraint
-INSERT INTO maintenance_logs (id, vehicle_id, type, notes, description, status, cost, started_at, completed_at) VALUES
+INSERT INTO maintenance_logs (id, vehicle_id, type, notes, status, cost, started_at, completed_at) VALUES
   ('bbaa1111-1111-1111-1111-111111111111',
    'a4444444-4444-4444-4444-444444444444',
    'Engine Service', 'Regular engine service and oil change — 50,000 km check',
-   'Engine Service — 50,000 km check',
    'Open', 0.00, '2026-07-10 09:00:00', NULL),
 
   ('bbaa2222-2222-2222-2222-222222222222',
    'a1111111-1111-1111-1111-111111111111',
    'Brake Service', 'Front and rear brake pad replacement — heavy wear after Mumbai run',
-   'Brake Service — brake pad replacement',
    'Closed', 18500.00, '2026-06-15 08:00:00', '2026-06-15 17:00:00'),
 
   ('bbaa3333-3333-3333-3333-333333333333',
    'a5555555-5555-5555-5555-555555555555',
    'Tyre Replace', 'Replaced all 6 tyres — worn beyond safe limit',
-   'Tyre Replace — full set replacement',
    'Closed', 42000.00, '2026-05-20 10:00:00', '2026-05-21 14:00:00')
 ON CONFLICT (id) DO UPDATE SET
   type  = EXCLUDED.type,
