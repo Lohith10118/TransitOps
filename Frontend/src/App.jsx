@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import LoginPage from "@/pages/LoginPage";
+import RegisterPage from "@/pages/RegisterPage";
 import DashboardPage from "@/pages/DashboardPage";
 import VehiclesPage from "@/pages/VehiclesPage";
 import DriversPage from "@/pages/DriversPage";
@@ -20,6 +21,7 @@ export default function App() {
         <AuthProvider>
           <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route
             element={
               <ProtectedRoute>

@@ -86,6 +86,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/dashboard-stats', dashboardRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/trips', tripRoutes);
+app.use('/api/reports', analyticsRoutes);
 
 // Mock Fuel Prices for Frontend UI Rates
 let fuelPrices = { petrol: 105, diesel: 95 };
@@ -97,10 +98,7 @@ app.post('/api/fuel-prices', (req, res) => {
   res.json({ success: true, data: fuelPrices });
 });
 
-// Mock route for trips to prevent 404 on frontend dashboard
-app.get('/api/trips', (req, res) => {
-  res.json({ success: true, data: [] });
-});
+// NOTE: Real trips route is handled by tripRoutes above — no mock needed.
 
 // 8. 404 Route handler
 app.use('*', (req, res, next) => {

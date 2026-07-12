@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { gsap } from "gsap";
 import { Truck, AlertCircle } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -150,6 +150,12 @@ export default function LoginPage() {
               </button>
             ))}
           </div>
+          <p className="mt-4 text-center text-sm text-text-muted">
+            New to TransitOps?{" "}
+            <Link to="/register" className="text-teal hover:underline">
+              Create an account
+            </Link>
+          </p>
         </div>
       </div>
 

@@ -12,12 +12,12 @@ const asyncHandler = require('../utils/asyncHandler');
 const router = express.Router();
 
 // Define allowed roles for read-only vs modify operations
-const ALL_STAFF = ['fleet_manager', 'financial_analyst', 'safety_officer'];
+const ALL_STAFF = ['fleet_manager', 'financial_analyst', 'safety_officer', 'driver'];
 const MODIFIERS = ['fleet_manager'];
 const STATUS_MODIFIERS = ['fleet_manager', 'safety_officer'];
 
 // GET Available vehicles (specifically placed before /:id parameter matching)
-router.get('/available', authenticate, authorizeRoles(...MODIFIERS), asyncHandler(vehicleController.getAvailable));
+router.get('/available', authenticate, authorizeRoles(...ALL_STAFF), asyncHandler(vehicleController.getAvailable));
 
 // CRUD Endpoints
 router.get('/', authenticate, authorizeRoles(...ALL_STAFF), asyncHandler(vehicleController.getAll));

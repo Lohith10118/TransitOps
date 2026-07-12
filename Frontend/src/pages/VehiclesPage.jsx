@@ -166,16 +166,16 @@ export default function VehiclesPage() {
                 Type {sortConfig?.key === "type" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
               </TableHead>
               <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("fuelType")}>
-                Fuel Type {sortConfig?.key === "fuelType" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+                Fuel {sortConfig?.key === "fuelType" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
               </TableHead>
               <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("maxLoad")}>
-                Max Load {sortConfig?.key === "maxLoad" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+                Capacity {sortConfig?.key === "maxLoad" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
               </TableHead>
               <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("odometer")}>
                 Odometer {sortConfig?.key === "odometer" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
               </TableHead>
-              <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("region")}>
-                Region {sortConfig?.key === "region" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+              <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("cost")}>
+                Acq. Cost {sortConfig?.key === "cost" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
               </TableHead>
               <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("status")}>
                 Status {sortConfig?.key === "status" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
@@ -187,11 +187,17 @@ export default function VehiclesPage() {
               <TableRow key={v.id}>
                 <TableCell className="font-mono text-xs">{v.regNo}</TableCell>
                 <TableCell className="font-semibold">{v.name}</TableCell>
-                <TableCell>{v.type}</TableCell>
-                <TableCell className="font-mono text-xs">{v.fuelType || "Diesel"}</TableCell>
-                <TableCell className="font-mono">{v.maxLoad ? `${v.maxLoad} kg` : "—"}</TableCell>
-                <TableCell className="font-mono">{v.odometer.toLocaleString()} km</TableCell>
-                <TableCell>{v.region}</TableCell>
+                <TableCell>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                    v.type === 'Truck' ? 'bg-violet/10 text-violet' :
+                    v.type === 'Bus' ? 'bg-amber/10 text-amber' :
+                    'bg-teal/10 text-teal'
+                  }`}>{v.type || 'Van'}</span>
+                </TableCell>
+                <TableCell className="font-mono text-xs">{v.fuelType || 'Diesel'}</TableCell>
+                <TableCell className="font-mono">{v.maxLoad ? `${Number(v.maxLoad).toLocaleString()} kg` : '—'}</TableCell>
+                <TableCell className="font-mono">{Number(v.odometer).toLocaleString()} km</TableCell>
+                <TableCell className="font-mono text-xs">₹{v.cost ? Number(v.cost).toLocaleString() : '—'}</TableCell>
                 <TableCell>
                   {canModify ? (
                     <select
@@ -215,6 +221,9 @@ export default function VehiclesPage() {
           </TableBody>
         </Table>
       </Card>
+      <p className="text-xs text-text-muted">
+        Note: Registration numbers must be unique. Retired and In Shop vehicles are hidden from the Dispatch pool.
+      </p>
     </div>
   );
 }

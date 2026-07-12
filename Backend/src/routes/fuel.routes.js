@@ -7,7 +7,7 @@ const asyncHandler = require('../utils/asyncHandler');
 
 const router = express.Router();
 
-const READERS = ['fleet_manager', 'financial_analyst'];
+const READERS = ['fleet_manager', 'financial_analyst', 'driver'];
 const LOGGERS = ['fleet_manager', 'driver'];
 
 router.get('/', authenticate, authorizeRoles(...READERS), asyncHandler(fuelController.getAll));
