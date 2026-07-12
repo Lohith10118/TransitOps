@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// REST API layer. Every function below connects to the mock backend.
+// REST API layer connecting the React frontend to the backend server.
 // ---------------------------------------------------------------------------
 
 class ApiError extends Error {}
@@ -9,20 +9,75 @@ async function request(url, options = {}) {
     "Content-Type": "application/json",
     ...options.headers,
   };
+
+  // Dynamically inject the JWT token if available in sessionStorage
+  const sessionUserStr = sessionStorage.getItem("transitops.user");
+  if (sessionUserStr) {
+    try {
+      const session = JSON.parse(sessionUserStr);
+      if (session && session.token) {
+        headers["Authorization"] = `Bearer ${session.token}`;
+      }
+    } catch (e) {
+      console.error("Failed to parse session user for auth header:", e);
+    }
+  }
+
   const response = await fetch(url, { ...options, headers });
   const data = await response.json();
+
   if (!response.ok) {
-    throw new ApiError(data.error || "An API error occurred.");
+    throw new ApiError(data.error?.message || data.error || "An API error occurred.");
+  }
+
+  // Support backend JSON response envelope unpacking
+  if (data && data.success && data.data !== undefined) {
+    return data.data;
   }
   return data;
 }
 
 // ---------------- Auth ----------------
 export async function login(email, password) {
-  return request("/api/login", {
+  const res = await request("/api/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
   });
+
+  const mapRoleToFrontend = (role) => {
+    const mapping = {
+      'fleet_manager': 'Fleet Manager',
+      'driver': 'Driver',
+      'safety_officer': 'Safety Officer',
+      'financial_analyst': 'Financial Analyst'
+    };
+    return mapping[role] || role;
+  };
+
+  const role = mapRoleToFrontend(res.user.role);
+  let name = res.user.username;
+
+  if (res.user.role === 'driver') {
+    try {
+      // Temporarily store token so that getDrivers request is authorized
+      sessionStorage.setItem("transitops.user", JSON.stringify({ token: res.token }));
+      const drivers = await getDrivers();
+      const driver = drivers.find(d => d.user_id === res.user.id);
+      if (driver) {
+        name = driver.name;
+      }
+    } catch (e) {
+      console.error("Failed to fetch driver profile during login mapping:", e);
+    }
+  }
+
+  // Flatten the user details and token into a single object for AuthContext
+  return {
+    token: res.token,
+    ...res.user,
+    role,
+    name,
+  };
 }
 
 // ---------------- Vehicles ----------------
@@ -46,7 +101,9 @@ export async function updateVehicle(id, patch) {
 
 export async function getDispatchableVehicles() {
   const [vehicles, trips] = await Promise.all([getVehicles(), getTrips()]);
-  const activeVehicleIds = trips.filter((t) => t.status === "Draft" || t.status === "Dispatched").map((t) => t.vehicleId);
+  const activeVehicleIds = trips
+    .filter((t) => t.status === "Draft" || t.status === "Dispatched")
+    .map((t) => t.vehicleId);
   return vehicles.filter((v) => v.status === "Available" && !activeVehicleIds.includes(v.id));
 }
 
@@ -75,8 +132,16 @@ function isLicenseExpired(driver) {
 
 export async function getAssignableDrivers() {
   const [drivers, trips] = await Promise.all([getDrivers(), getTrips()]);
-  const activeDriverIds = trips.filter((t) => t.status === "Draft" || t.status === "Dispatched").map((t) => t.driverId);
-  return drivers.filter((d) => d.status === "Available" && d.status !== "Suspended" && !isLicenseExpired(d) && !activeDriverIds.includes(d.id));
+  const activeDriverIds = trips
+    .filter((t) => t.status === "Draft" || t.status === "Dispatched")
+    .map((t) => t.driverId);
+  return drivers.filter(
+    (d) =>
+      d.status === "Available" &&
+      d.status !== "Suspended" &&
+      !isLicenseExpired(d) &&
+      !activeDriverIds.includes(d.id)
+  );
 }
 
 // ---------------- Trips ----------------
