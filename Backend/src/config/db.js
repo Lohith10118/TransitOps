@@ -18,7 +18,7 @@ if (process.env.DATABASE_URL) {
   poolConfig.connectionString = process.env.DATABASE_URL;
 }
 
-if (process.env.DB_SSL === 'true') {
+if (process.env.DB_SSL === 'true' || (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('localhost') && !process.env.DATABASE_URL.includes('127.0.0.1'))) {
   poolConfig.ssl = { rejectUnauthorized: false };
 }
 

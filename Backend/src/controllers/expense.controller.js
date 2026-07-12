@@ -7,17 +7,24 @@ class ExpenseController {
   }
 
   create = async (req, res) => {
-    const result = await this.expenseService.addExpense(req.body);
+    const { vehicleId, type, amount, date, description } = req.body;
+    const result = await this.expenseService.addExpense({
+      vehicleId,
+      type,
+      amount,
+      date,
+      description,
+    });
     return sendSuccess(res, result, 'Operational expense recorded successfully', 201);
   };
 
   getAll = async (req, res) => {
     const filters = {};
-    if (req.query.vehicle_id) {
-      filters.vehicle_id = req.query.vehicle_id;
+    if (req.query.vehicleId) {
+      filters.vehicle_id = req.query.vehicleId;
     }
-    if (req.query.trip_id) {
-      filters.trip_id = req.query.trip_id;
+    if (req.query.tripId) {
+      filters.trip_id = req.query.tripId;
     }
     if (req.query.type) {
       filters.type = req.query.type;

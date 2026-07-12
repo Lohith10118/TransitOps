@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Plus } from "lucide-react";
-import { getVehicles, createVehicle } from "@/services/api";
+import { Plus, AlertCircle } from "lucide-react";
+import { getVehicles, createVehicle, updateVehicleStatus } from "@/services/api";
 import { VEHICLE_STATUSES } from "@/data/mockData";
 import { useSortableData } from "@/hooks/useSortableData";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,12 @@ export default function VehiclesPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState(null);
 
-  function load() { getVehicles().then(setVehicles); }
+  const canModify = user?.role === "Fleet Manager";
+
+  function load() {
+    getVehicles().then(setVehicles).catch(err => console.error("Error loading vehicles:", err));
+  }
+
   useEffect(() => {
     if (user) load();
   }, [user]);
@@ -48,6 +53,15 @@ export default function VehiclesPage() {
     }
   }
 
+  async function handleStatusChange(vehicleId, newStatus) {
+    try {
+      await updateVehicleStatus(vehicleId, newStatus);
+      load();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -64,8 +78,8 @@ export default function VehiclesPage() {
             <option>All</option>
             {VEHICLE_STATUSES.map((s) => <option key={s}>{s}</option>)}
           </select>
-          {user?.role === "Fleet Manager" && (
-            <Dialog open={open} onOpenChange={setOpen}>
+          {canModify && (
+            <Dialog open={open} onOpenChange={(val) => { setOpen(val); if (!val) setError(null); }}>
               <DialogTrigger asChild>
                 <Button><Plus className="h-4 w-4" /> Register vehicle</Button>
               </DialogTrigger>
@@ -105,18 +119,29 @@ export default function VehiclesPage() {
                     </div>
                     <div className="space-y-1.5">
                       <Label>Max load (kg)</Label>
-                      <Input required type="number" value={form.maxLoad} onChange={(e) => setForm({ ...form, maxLoad: e.target.value })} />
+                      <Input required type="number" value={form.maxLoad} onChange={(e) => setForm({ ...form, maxLoad: e.target.value })} placeholder="1500" />
                     </div>
                     <div className="space-y-1.5">
                       <Label>Acquisition cost (₹)</Label>
-                      <Input required type="number" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} />
+                      <Input required type="number" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} placeholder="1200000" />
                     </div>
-                    <div className="space-y-1.5">
+                    <div className="space-y-1.5 col-span-2">
                       <Label>Region</Label>
-                      <Input required value={form.region} onChange={(e) => setForm({ ...form, region: e.target.value })} />
+                      <select
+                        className="h-10 w-full rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
+                        value={form.region}
+                        onChange={(e) => setForm({ ...form, region: e.target.value })}
+                      >
+                        {["Hyderabad", "Vijayawada", "Warangal"].map((r) => <option key={r} value={r}>{r}</option>)}
+                      </select>
                     </div>
                   </div>
-                  {error && <p className="text-sm text-danger">{error}</p>}
+                  {error && (
+                    <div className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      {error}
+                    </div>
+                  )}
                   <DialogFooter>
                     <Button type="submit">Save vehicle</Button>
                   </DialogFooter>
@@ -161,13 +186,27 @@ export default function VehiclesPage() {
             {sortedItems.map((v) => (
               <TableRow key={v.id}>
                 <TableCell className="font-mono text-xs">{v.regNo}</TableCell>
-                <TableCell>{v.name}</TableCell>
+                <TableCell className="font-semibold">{v.name}</TableCell>
                 <TableCell>{v.type}</TableCell>
                 <TableCell className="font-mono text-xs">{v.fuelType || "Diesel"}</TableCell>
                 <TableCell className="font-mono">{v.maxLoad ? `${v.maxLoad} kg` : "—"}</TableCell>
                 <TableCell className="font-mono">{v.odometer.toLocaleString()} km</TableCell>
                 <TableCell>{v.region}</TableCell>
-                <TableCell><StatusBadge status={v.status} kind="vehicle" /></TableCell>
+                <TableCell>
+                  {canModify ? (
+                    <select
+                      value={v.status}
+                      onChange={(e) => handleStatusChange(v.id, e.target.value)}
+                      className="h-8 rounded-lg border border-hairline bg-surface-raised px-2 text-xs text-text transition-colors hover:border-teal/30"
+                    >
+                      {VEHICLE_STATUSES.map((s) => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <StatusBadge status={v.status} kind="vehicle" />
+                  )}
+                </TableCell>
               </TableRow>
             ))}
             {sortedItems.length === 0 && (

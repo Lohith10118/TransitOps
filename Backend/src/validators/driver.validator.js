@@ -1,42 +1,61 @@
 const { z } = require('zod');
 
-// Regex to validate date string format YYYY-MM-DD
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
 const createDriverSchema = z.object({
   body: z.object({
-    user_id: z.string().uuid('Invalid user ID format').nullable().optional(),
-    full_name: z.string()
-      .min(2, 'Full name must be at least 2 characters long')
-      .max(100, 'Full name cannot exceed 100 characters'),
-    license_number: z.string()
-      .min(5, 'License number must be at least 5 characters long')
-      .max(50, 'License number cannot exceed 50 characters'),
+    user_id: z.string().uuid().nullable().optional(),
+    
+    name: z.string().min(2).max(100).optional(),
+    full_name: z.string().min(2).max(100).optional(),
+    
+    licenseNo: z.string().min(5).max(50).optional(),
+    license_number: z.string().min(5).max(50).optional(),
+    
+    licenseCategory: z.enum(['LMV', 'HMV']).optional(),
+    license_category: z.enum(['LMV', 'HMV']).optional(),
+    
+    licenseExpiry: z.string()
+      .regex(dateRegex, 'License expiry must be in YYYY-MM-DD format')
+      .optional(),
     license_expiry: z.string()
       .regex(dateRegex, 'License expiry must be in YYYY-MM-DD format')
-      .refine((dateStr) => {
-        const date = new Date(dateStr);
-        return !isNaN(date.getTime());
-      }, 'Invalid date value'),
-    safety_score: z.number()
-      .min(0, 'Safety score cannot be less than 0')
-      .max(100, 'Safety score cannot exceed 100')
-      .default(100.00),
-  }),
+      .optional(),
+      
+    contact: z.string().max(20).optional().default(''),
+    
+    safetyScore: z.number().min(0).max(100).optional(),
+    safety_score: z.number().min(0).max(100).optional(),
+  }).refine((data) => {
+    return (data.name || data.full_name) && 
+           (data.licenseNo || data.license_number) && 
+           (data.licenseExpiry || data.license_expiry);
+  }, { message: 'Must provide full name, license number, and license expiry' }),
 });
 
 const updateDriverSchema = z.object({
   body: z.object({
-    user_id: z.string().uuid('Invalid user ID format').nullable().optional(),
+    user_id: z.string().uuid().nullable().optional(),
+    
+    name: z.string().min(2).max(100).optional(),
     full_name: z.string().min(2).max(100).optional(),
+    
+    licenseNo: z.string().min(5).max(50).optional(),
     license_number: z.string().min(5).max(50).optional(),
+    
+    licenseCategory: z.enum(['LMV', 'HMV']).optional(),
+    license_category: z.enum(['LMV', 'HMV']).optional(),
+    
+    licenseExpiry: z.string()
+      .regex(dateRegex, 'License expiry must be in YYYY-MM-DD format')
+      .optional(),
     license_expiry: z.string()
       .regex(dateRegex, 'License expiry must be in YYYY-MM-DD format')
-      .refine((dateStr) => {
-        const date = new Date(dateStr);
-        return !isNaN(date.getTime());
-      }, 'Invalid date value')
       .optional(),
+      
+    contact: z.string().max(20).optional(),
+    
+    safetyScore: z.number().min(0).max(100).optional(),
     safety_score: z.number().min(0).max(100).optional(),
   }),
 });

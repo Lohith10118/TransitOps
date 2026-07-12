@@ -6,10 +6,10 @@ const validate = (schema) => {
         query: req.query,
         params: req.params,
       });
-      // Assign back sanitized fields
-      req.body = parsed.body;
-      req.query = parsed.query;
-      req.params = parsed.params;
+      // Assign back sanitized fields safely
+      if (parsed.body !== undefined) req.body = parsed.body;
+      if (parsed.query !== undefined) req.query = parsed.query;
+      if (parsed.params !== undefined) req.params = parsed.params;
       next();
     } catch (error) {
       next(error);

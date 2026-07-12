@@ -8,7 +8,7 @@ class VehicleRepository extends BaseRepository {
    */
   async findAll(filters = {}) {
     let sql = `
-      SELECT id, registration_number, model, capacity_kg, odometer_km, acquisition_cost, status, created_at, updated_at
+      SELECT id, registration_number, model, type, fuel_type, capacity_kg, odometer_km, acquisition_cost, region, status, created_at, updated_at
       FROM vehicles
       WHERE is_deleted = FALSE
     `;
@@ -31,7 +31,7 @@ class VehicleRepository extends BaseRepository {
    */
   async findById(id) {
     const sql = `
-      SELECT id, registration_number, model, capacity_kg, odometer_km, acquisition_cost, status, is_deleted
+      SELECT id, registration_number, model, type, fuel_type, capacity_kg, odometer_km, acquisition_cost, region, status, is_deleted
       FROM vehicles
       WHERE id = $1 AND is_deleted = FALSE;
     `;
@@ -46,7 +46,7 @@ class VehicleRepository extends BaseRepository {
    */
   async findByRegistrationNumber(regNum) {
     const sql = `
-      SELECT id, registration_number, model, capacity_kg, odometer_km, acquisition_cost, status, is_deleted
+      SELECT id, registration_number, model, type, fuel_type, capacity_kg, odometer_km, acquisition_cost, region, status, is_deleted
       FROM vehicles
       WHERE registration_number = $1 AND is_deleted = FALSE;
     `;
@@ -56,30 +56,28 @@ class VehicleRepository extends BaseRepository {
 
   /**
    * Create a new vehicle record
-   * @param {object} data
-   * @returns {Promise<object>} Created vehicle row
    */
-  async create({ registration_number, model, capacity_kg, odometer_km, acquisition_cost }) {
+  async create({ registration_number, model, type, fuel_type, capacity_kg, odometer_km, acquisition_cost, region }) {
     const sql = `
-      INSERT INTO vehicles (registration_number, model, capacity_kg, odometer_km, acquisition_cost, status)
-      VALUES ($1, $2, $3, $4, $5, 'Available')
-      RETURNING id, registration_number, model, capacity_kg, odometer_km, acquisition_cost, status, created_at;
+      INSERT INTO vehicles (registration_number, model, type, fuel_type, capacity_kg, odometer_km, acquisition_cost, region, status)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'Available')
+      RETURNING id, registration_number, model, type, fuel_type, capacity_kg, odometer_km, acquisition_cost, region, status, created_at;
     `;
     const result = await this.db.query(sql, [
       registration_number,
       model,
+      type || 'Van',
+      fuel_type || 'Diesel',
       capacity_kg,
       odometer_km,
       acquisition_cost,
+      region || 'Hyderabad',
     ]);
     return result.rows[0];
   }
 
   /**
    * Update fields of a vehicle record dynamically
-   * @param {string} id 
-   * @param {object} updates Key-value updates
-   * @returns {Promise<object>} Updated vehicle row
    */
   async update(id, updates) {
     const fields = [];
@@ -97,7 +95,7 @@ class VehicleRepository extends BaseRepository {
       UPDATE vehicles
       SET ${fields.join(', ')}
       WHERE id = $1 AND is_deleted = FALSE
-      RETURNING id, registration_number, model, capacity_kg, odometer_km, acquisition_cost, status, updated_at;
+      RETURNING id, registration_number, model, type, fuel_type, capacity_kg, odometer_km, acquisition_cost, region, status, updated_at;
     `;
 
     const result = await this.db.query(sql, [id, ...values]);
@@ -106,8 +104,6 @@ class VehicleRepository extends BaseRepository {
 
   /**
    * Soft-delete a vehicle from the system
-   * @param {string} id 
-   * @returns {Promise<boolean>} Success status
    */
   async softDelete(id) {
     const sql = `
@@ -121,11 +117,10 @@ class VehicleRepository extends BaseRepository {
 
   /**
    * Retrieve all vehicles currently in 'Available' status for trip scheduling
-   * @returns {Promise<Array>} Available vehicles
    */
   async findAvailableForDispatch() {
     const sql = `
-      SELECT id, registration_number, model, capacity_kg, odometer_km, status
+      SELECT id, registration_number, model, type, fuel_type, capacity_kg, odometer_km, region, status
       FROM vehicles
       WHERE status = 'Available' AND is_deleted = FALSE
       ORDER BY model ASC;

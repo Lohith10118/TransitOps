@@ -1,6 +1,7 @@
 const ExpenseRepository = require('../repositories/expense.repository');
 const VehicleRepository = require('../repositories/vehicle.repository');
 const { NotFoundError } = require('../utils/AppError');
+const { mapExpense } = require('../utils/mappers');
 const { logger } = require('../config/logger');
 
 class ExpenseService {
@@ -9,28 +10,45 @@ class ExpenseService {
   }
 
   /**
-   * Log an operational expense (e.g. tolls, parking, other)
+   * Log an operational expense
    */
   async addExpense(data) {
-    // If vehicle is specified, verify existence (optional safety check)
-    if (data.vehicle_id) {
+    const vehicleId = data.vehicleId || data.vehicle_id || null;
+    const tripId = data.tripId || data.trip_id || null;
+    const maintenanceLogId = data.maintenanceLogId || data.maintenance_log_id || null;
+    const type = data.type;
+    const amount = data.amount;
+    const description = data.description || '';
+    const date = data.date || data.expense_date;
+
+    if (vehicleId) {
       const vehicleRepo = new VehicleRepository();
-      const vehicle = await vehicleRepo.findById(data.vehicle_id);
+      const vehicle = await vehicleRepo.findById(vehicleId);
       if (!vehicle) {
         throw new NotFoundError('Referenced vehicle record not found');
       }
     }
 
-    const expense = await this.expenseRepository.create(data);
-    logger.info({ expenseId: expense.id, type: expense.type, amount: expense.amount }, 'Operational expense logged');
-    return expense;
+    const expense = await this.expenseRepository.create({
+      vehicle_id: vehicleId,
+      trip_id: tripId,
+      maintenance_log_id: maintenanceLogId,
+      type,
+      amount,
+      description,
+      expense_date: date || new Date(),
+    });
+
+    logger.info({ expenseId: expense.id, type, amount }, 'Operational expense logged');
+    return mapExpense(expense);
   }
 
   /**
    * Fetch operational expenses with filter options
    */
   async getExpenses(filters) {
-    return await this.expenseRepository.findAll(filters);
+    const rows = await this.expenseRepository.findAll(filters);
+    return rows.map(mapExpense);
   }
 }
 

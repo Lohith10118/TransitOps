@@ -3,52 +3,66 @@ const VehicleRepository = require('../repositories/vehicle.repository');
 const ExpenseRepository = require('../repositories/expense.repository');
 const { getClient } = require('../config/db');
 const { NotFoundError, BadRequestError } = require('../utils/AppError');
+const { mapMaintenance } = require('../utils/mappers');
 const { logger } = require('../config/logger');
 
 class MaintenanceService {
   /**
-   * Start vehicle maintenance operations
-   * Enforces that vehicle status becomes 'In Shop' and it is not currently On Trip
-   * Wrap operations in database transaction blocks
+   * Log a new maintenance record (automatically sets vehicle to In Shop)
    */
-  async startMaintenance({ vehicle_id, description }) {
+  async createMaintenance(data) {
+    const vehicleId = data.vehicleId || data.vehicle_id;
+    const type = data.type || data.description || 'General Maintenance';
+    const notes = data.notes || data.description || '';
+    const cost = data.cost || 0;
+
     const client = await getClient();
     try {
       await client.query('BEGIN');
 
       const vehicleRepo = new VehicleRepository(client);
-      const maintenanceRepo = new MaintenanceRepository(client);
+      const maintRepo = new MaintenanceRepository(client);
 
-      // 1. Lock vehicle and verify eligibility
-      const vehicle = await vehicleRepo.findById(vehicle_id);
+      // 1. Fetch vehicle and lock
+      const vehicle = await vehicleRepo.findById(vehicleId);
       if (!vehicle) {
         throw new NotFoundError('Vehicle record not found');
       }
 
+      // Business Rule: Vehicle cannot enter maintenance if currently On Trip
       if (vehicle.status === 'On Trip') {
-        throw new BadRequestError('Cannot start maintenance. Vehicle is currently dispatched on a active trip.');
+        throw new BadRequestError('Cannot put vehicle in maintenance while it is active on a trip');
       }
 
       if (vehicle.status === 'Retired') {
-        throw new BadRequestError('Cannot start maintenance. Vehicle has been retired.');
+        throw new BadRequestError('Cannot log maintenance on a retired vehicle');
       }
 
-      // Check if there is already an active maintenance log
-      const activeLog = await maintenanceRepo.findActiveByVehicleId(vehicle_id);
-      if (activeLog) {
-        throw new BadRequestError('Vehicle is already undergoing active maintenance.');
+      // Business Rule: Check if already in shop/maintenance
+      const existing = await maintRepo.findActiveByVehicleId(vehicleId);
+      if (existing) {
+        throw new BadRequestError('Vehicle is already currently registered in an open maintenance session');
       }
 
-      // 2. Insert maintenance record
-      const maintenanceLog = await maintenanceRepo.create({ vehicle_id, description });
+      // 2. Perform updates: create log and set vehicle to In Shop
+      const log = await maintRepo.create({
+        vehicle_id: vehicleId,
+        type,
+        notes,
+      });
 
-      // 3. Alter vehicle status to In Shop
-      await vehicleRepo.update(vehicle_id, { status: 'In Shop' });
+      // Update log cost immediately if provided
+      if (cost && cost > 0) {
+        await maintRepo.update(log.id, { cost });
+        log.cost = cost;
+      }
+
+      await vehicleRepo.update(vehicleId, { status: 'In Shop' });
 
       await client.query('COMMIT');
-      logger.info({ vehicle_id, maintenanceLogId: maintenanceLog.id }, 'Vehicle checked into shop for maintenance');
+      logger.info({ vehicleId, logId: log.id }, 'Vehicle entered maintenance status');
 
-      return maintenanceLog;
+      return mapMaintenance(log);
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
@@ -58,59 +72,59 @@ class MaintenanceService {
   }
 
   /**
-   * Conclude maintenance logs and restore vehicles to service pool
+   * Complete (close) a maintenance log: restore vehicle status, log expense
    */
-  async completeMaintenance(id, { cost }) {
+  async closeMaintenance(id) {
     const client = await getClient();
     try {
       await client.query('BEGIN');
 
+      const maintRepo = new MaintenanceRepository(client);
       const vehicleRepo = new VehicleRepository(client);
-      const maintenanceRepo = new MaintenanceRepository(client);
-      const expenseRepo = new ExpenseRepository(client);
 
-      // 1. Load log details
-      const log = await maintenanceRepo.findById(id);
+      // 1. Fetch log and lock
+      const log = await maintRepo.findById(id);
       if (!log) {
-        throw new NotFoundError('Maintenance log record not found');
+        throw new NotFoundError('Maintenance record not found');
       }
 
-      if (log.status === 'Closed') {
-        throw new BadRequestError('This maintenance log is already completed and closed.');
+      if (log.status !== 'Open') {
+        throw new BadRequestError(`Cannot close maintenance. Log status is already '${log.status}'`);
       }
 
-      // 2. Close maintenance log
-      const updatedLog = await maintenanceRepo.update(id, {
+      // 2. Fetch vehicle and lock
+      const vehicle = await vehicleRepo.findById(log.vehicle_id);
+      if (!vehicle) {
+        throw new NotFoundError('Vehicle record not found');
+      }
+
+      // 3. Update log to Closed
+      const updatedLog = await maintRepo.update(id, {
         status: 'Closed',
-        cost: cost,
         completed_at: new Date(),
       });
 
-      // 3. Load vehicle details and resolve status
-      const vehicle = await vehicleRepo.findById(log.vehicle_id);
-      if (vehicle) {
-        // Enforce: only restore status if vehicle is not retired
-        if (vehicle.status !== 'Retired') {
-          await vehicleRepo.update(log.vehicle_id, { status: 'Available' });
-        }
-      }
+      // 4. Restore vehicle status to Available (unless Retired)
+      const targetVehicleStatus = vehicle.status === 'Retired' ? 'Retired' : 'Available';
+      await vehicleRepo.update(log.vehicle_id, { status: targetVehicleStatus });
 
-      // 4. Automatically inject a linked maintenance expense row
-      if (cost > 0) {
+      // 5. Automatically log cost as a Maintenance Expense if cost > 0
+      if (Number(log.cost) > 0) {
+        const expenseRepo = new ExpenseRepository(client);
         await expenseRepo.create({
           vehicle_id: log.vehicle_id,
           maintenance_log_id: log.id,
           type: 'Maintenance',
-          amount: cost,
-          description: `Linked cost from Maintenance log: ${log.description}`,
+          amount: Number(log.cost),
+          description: `Maintenance service cost: ${log.type} (${log.notes || ''})`,
           expense_date: new Date(),
         });
       }
 
       await client.query('COMMIT');
-      logger.info({ maintenanceLogId: id, cost }, 'Maintenance log closed and cost recorded');
+      logger.info({ logId: id }, 'Maintenance log closed and expense registered');
 
-      return updatedLog;
+      return mapMaintenance(updatedLog);
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
@@ -120,10 +134,24 @@ class MaintenanceService {
   }
 
   /**
-   * Get maintenance logs history
+   * Get all maintenance logs
    */
-  async getMaintenanceHistory(filters) {
-    return await new MaintenanceRepository().findAll(filters);
+  async getAllLogs(filters) {
+    const maintRepo = new MaintenanceRepository();
+    const rows = await maintRepo.findAll(filters);
+    return rows.map(mapMaintenance);
+  }
+
+  /**
+   * Fetch single log details
+   */
+  async getLogById(id) {
+    const maintRepo = new MaintenanceRepository();
+    const log = await maintRepo.findById(id);
+    if (!log) {
+      throw new NotFoundError('Maintenance record not found');
+    }
+    return mapMaintenance(log);
   }
 }
 

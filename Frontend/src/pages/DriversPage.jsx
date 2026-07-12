@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Plus, AlertTriangle } from "lucide-react";
-import { getDrivers, createDriver } from "@/services/api";
+import { Plus, AlertTriangle, AlertCircle } from "lucide-react";
+import { getDrivers, createDriver, updateDriverStatus } from "@/services/api";
 import { DRIVER_STATUSES } from "@/data/mockData";
 import { useSortableData } from "@/hooks/useSortableData";
 import { Button } from "@/components/ui/button";
@@ -11,21 +11,30 @@ import { Progress } from "@/components/ui/progress";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/vehicle/StatusBadge";
+import { useAuth } from "@/context/AuthContext";
 
 const EMPTY_FORM = { name: "", licenseNo: "", licenseCategory: "LMV", licenseExpiry: "", contact: "" };
 
 function isExpiringSoon(dateStr) {
+  if (!dateStr) return false;
   const days = (new Date(dateStr) - new Date()) / (1000 * 60 * 60 * 24);
   return days < 60;
 }
 
 export default function DriversPage() {
+  const { user } = useAuth();
   const [drivers, setDrivers] = useState([]);
   const [statusFilter, setStatusFilter] = useState("All");
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [error, setError] = useState(null);
 
-  function load() { getDrivers().then(setDrivers); }
+  const canModify = user?.role === "Fleet Manager" || user?.role === "Safety Officer";
+
+  function load() {
+    getDrivers().then(setDrivers).catch(err => console.error("Error loading drivers:", err));
+  }
+
   useEffect(load, []);
 
   const filtered = statusFilter === "All" ? drivers : drivers.filter((d) => d.status === statusFilter);
@@ -33,10 +42,24 @@ export default function DriversPage() {
 
   async function handleCreate(e) {
     e.preventDefault();
-    await createDriver(form);
-    setOpen(false);
-    setForm(EMPTY_FORM);
-    load();
+    setError(null);
+    try {
+      await createDriver(form);
+      setOpen(false);
+      setForm(EMPTY_FORM);
+      load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleStatusChange(driverId, newStatus) {
+    try {
+      await updateDriverStatus(driverId, newStatus);
+      load();
+    } catch (err) {
+      alert(err.message);
+    }
   }
 
   return (
@@ -55,45 +78,53 @@ export default function DriversPage() {
             <option>All</option>
             {DRIVER_STATUSES.map((s) => <option key={s}>{s}</option>)}
           </select>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button><Plus className="h-4 w-4" /> Add driver</Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader><DialogTitle>Add a driver</DialogTitle></DialogHeader>
-              <form onSubmit={handleCreate} className="space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5 col-span-2">
-                    <Label>Full name</Label>
-                    <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          {canModify && (
+            <Dialog open={open} onOpenChange={(val) => { setOpen(val); if (!val) setError(null); }}>
+              <DialogTrigger asChild>
+                <Button><Plus className="h-4 w-4" /> Add driver</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader><DialogTitle>Add a driver</DialogTitle></DialogHeader>
+                <form onSubmit={handleCreate} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5 col-span-2">
+                      <Label>Full name</Label>
+                      <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Dan Driver" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>License number</Label>
+                      <Input required value={form.licenseNo} onChange={(e) => setForm({ ...form, licenseNo: e.target.value })} placeholder="DL-12345678" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>License category</Label>
+                      <select
+                        className="h-10 w-full rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
+                        value={form.licenseCategory}
+                        onChange={(e) => setForm({ ...form, licenseCategory: e.target.value })}
+                      >
+                        {["LMV", "HMV"].map((c) => <option key={c}>{c}</option>)}
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>License expiry</Label>
+                      <Input required type="date" value={form.licenseExpiry} onChange={(e) => setForm({ ...form, licenseExpiry: e.target.value })} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Contact number</Label>
+                      <Input required value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} placeholder="+91 9876543210" />
+                    </div>
                   </div>
-                  <div className="space-y-1.5">
-                    <Label>License number</Label>
-                    <Input required value={form.licenseNo} onChange={(e) => setForm({ ...form, licenseNo: e.target.value })} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>License category</Label>
-                    <select
-                      className="h-10 w-full rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
-                      value={form.licenseCategory}
-                      onChange={(e) => setForm({ ...form, licenseCategory: e.target.value })}
-                    >
-                      {["LMV", "HMV"].map((c) => <option key={c}>{c}</option>)}
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>License expiry</Label>
-                    <Input required type="date" value={form.licenseExpiry} onChange={(e) => setForm({ ...form, licenseExpiry: e.target.value })} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>Contact number</Label>
-                    <Input required value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} />
-                  </div>
-                </div>
-                <DialogFooter><Button type="submit">Save driver</Button></DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
+                  {error && (
+                    <div className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-dim px-3 py-2 text-sm text-danger">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      {error}
+                    </div>
+                  )}
+                  <DialogFooter><Button type="submit">Save driver</Button></DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
+          )}
         </div>
       </div>
 
@@ -124,7 +155,7 @@ export default function DriversPage() {
           <TableBody>
             {sortedItems.map((d) => (
               <TableRow key={d.id}>
-                <TableCell>{d.name}</TableCell>
+                <TableCell className="font-semibold">{d.name}</TableCell>
                 <TableCell className="font-mono text-xs">{d.licenseNo} · {d.licenseCategory}</TableCell>
                 <TableCell>
                   <span className={isExpiringSoon(d.licenseExpiry) ? "flex items-center gap-1 text-danger" : "text-text-muted"}>
@@ -139,9 +170,26 @@ export default function DriversPage() {
                     <span className="font-mono text-xs">{d.safetyScore}</span>
                   </div>
                 </TableCell>
-                <TableCell><StatusBadge status={d.status} kind="driver" /></TableCell>
+                <TableCell>
+                  {canModify ? (
+                    <select
+                      value={d.status}
+                      onChange={(e) => handleStatusChange(d.id, e.target.value)}
+                      className="h-8 rounded-lg border border-hairline bg-surface-raised px-2 text-xs text-text transition-colors hover:border-teal/30"
+                    >
+                      {DRIVER_STATUSES.map((s) => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <StatusBadge status={d.status} kind="driver" />
+                  )}
+                </TableCell>
               </TableRow>
             ))}
+            {sortedItems.length === 0 && (
+              <TableRow><TableCell colSpan={6} className="py-8 text-center text-text-muted">No drivers match this filter.</TableCell></TableRow>
+            )}
           </TableBody>
         </Table>
       </Card>
