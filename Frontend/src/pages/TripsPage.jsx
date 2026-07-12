@@ -3,6 +3,7 @@ import { Plus, Play, CheckCheck, X } from "lucide-react";
 import {
   getTrips, createTrip, dispatchTrip, completeTrip, cancelTrip, getDispatchableVehicles, getAssignableDrivers,
 } from "@/services/api";
+import { useSortableData } from "@/hooks/useSortableData";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,12 +12,14 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { RouteProgress } from "@/components/trip/RouteProgress";
 import { DispatchTransition } from "@/components/vehicle/StatusBadge";
+import { useAuth } from "@/context/AuthContext";
 
 const EMPTY_FORM = { source: "", destination: "", vehicleId: "", driverId: "", cargoWeight: "", distance: "" };
 
 const TRIP_VARIANT = { Draft: "neutral", Dispatched: "amber", Completed: "teal", Cancelled: "danger" };
 
 export default function TripsPage() {
+  const { user } = useAuth();
   const [trips, setTrips] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [drivers, setDrivers] = useState([]);
@@ -27,11 +30,21 @@ export default function TripsPage() {
   const [completing, setCompleting] = useState(null); // trip being completed
 
   function load() {
-    getTrips().then(setTrips);
+    getTrips().then((allTrips) => {
+      if (user?.role === "Driver") {
+        setTrips(allTrips.filter((t) => t.driver?.name === user.name));
+      } else {
+        setTrips(allTrips);
+      }
+    });
     getDispatchableVehicles().then(setVehicles);
     getAssignableDrivers().then(setDrivers);
   }
-  useEffect(load, []);
+  useEffect(() => {
+    if (user) load();
+  }, [user]);
+
+  const { items: sortedTrips, requestSort, sortConfig } = useSortableData(trips);
 
   async function handleCreate(e) {
     e.preventDefault();
@@ -78,56 +91,76 @@ export default function TripsPage() {
           <h1 className="font-display text-2xl font-semibold text-text">Trip Management</h1>
           <p className="text-sm text-text-muted">Draft → Dispatched → Completed / Cancelled</p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button><Plus className="h-4 w-4" /> Create trip</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader><DialogTitle>Create a trip</DialogTitle></DialogHeader>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label>Source</Label>
-                  <Input required value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Destination</Label>
-                  <Input required value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Vehicle (available only)</Label>
-                  <select required className="h-10 w-full rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
-                    value={form.vehicleId} onChange={(e) => setForm({ ...form, vehicleId: e.target.value })}>
-                    <option value="">Select vehicle</option>
-                    {vehicles.map((v) => <option key={v.id} value={v.id}>{v.name} — max {v.maxLoad}kg</option>)}
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Driver (available only)</Label>
-                  <select required className="h-10 w-full rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
-                    value={form.driverId} onChange={(e) => setForm({ ...form, driverId: e.target.value })}>
-                    <option value="">Select driver</option>
-                    {drivers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Cargo weight (kg)</Label>
-                  <Input required type="number" value={form.cargoWeight} onChange={(e) => setForm({ ...form, cargoWeight: e.target.value })} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Planned distance (km)</Label>
-                  <Input required type="number" value={form.distance} onChange={(e) => setForm({ ...form, distance: e.target.value })} />
-                </div>
-              </div>
-              {error && <p className="text-sm text-danger">{error}</p>}
-              <DialogFooter><Button type="submit">Create trip</Button></DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <div className="flex items-center gap-3">
+          <select
+            value={sortConfig?.key || ""}
+            onChange={(e) => {
+              if (e.target.value) {
+                requestSort(e.target.value);
+              }
+            }}
+            className="h-9 rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
+          >
+            <option value="">Sort by...</option>
+            <option value="source">Source</option>
+            <option value="destination">Destination</option>
+            <option value="cargoWeight">Cargo Weight</option>
+            <option value="distance">Distance</option>
+            <option value="status">Status</option>
+          </select>
+          {user?.role !== "Driver" && (
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogTrigger asChild>
+                <Button><Plus className="h-4 w-4" /> Create trip</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader><DialogTitle>Create a trip</DialogTitle></DialogHeader>
+                <form onSubmit={handleCreate} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label>Source</Label>
+                      <Input required value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Destination</Label>
+                      <Input required value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Vehicle (available only)</Label>
+                      <select required className="h-10 w-full rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
+                        value={form.vehicleId} onChange={(e) => setForm({ ...form, vehicleId: e.target.value })}>
+                        <option value="">Select vehicle</option>
+                        {vehicles.map((v) => <option key={v.id} value={v.id}>{v.name} — max {v.maxLoad}kg</option>)}
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Driver (available only)</Label>
+                      <select required className="h-10 w-full rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
+                        value={form.driverId} onChange={(e) => setForm({ ...form, driverId: e.target.value })}>
+                        <option value="">Select driver</option>
+                        {drivers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Cargo weight (kg)</Label>
+                      <Input required type="number" value={form.cargoWeight} onChange={(e) => setForm({ ...form, cargoWeight: e.target.value })} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Planned distance (km)</Label>
+                      <Input required type="number" value={form.distance} onChange={(e) => setForm({ ...form, distance: e.target.value })} />
+                    </div>
+                  </div>
+                  {error && <p className="text-sm text-danger">{error}</p>}
+                  <DialogFooter><Button type="submit">Create trip</Button></DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
+          )}
+        </div>
       </div>
 
       <div className="space-y-4">
-        {trips.map((t) => (
+        {sortedTrips.map((t) => (
           <Card key={t.id}>
             <CardContent className="p-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -144,8 +177,8 @@ export default function TripsPage() {
                   )}
                   {t.status === "Dispatched" && (
                     <>
-                      <Button size="sm" variant="secondary" onClick={() => setCompleting(t.id)}><CheckCheck className="h-3.5 w-3.5" /> Complete</Button>
-                      <Button size="sm" variant="danger" onClick={() => handleCancel(t.id)}><X className="h-3.5 w-3.5" /> Cancel</Button>
+                       <Button size="sm" variant="secondary" onClick={() => setCompleting(t.id)}><CheckCheck className="h-3.5 w-3.5" /> Complete</Button>
+                       <Button size="sm" variant="danger" onClick={() => handleCancel(t.id)}><X className="h-3.5 w-3.5" /> Cancel</Button>
                     </>
                   )}
                 </div>
@@ -162,7 +195,7 @@ export default function TripsPage() {
             </CardContent>
           </Card>
         ))}
-        {trips.length === 0 && <p className="text-text-muted">No trips yet. Create your first trip above.</p>}
+        {sortedTrips.length === 0 && <p className="text-text-muted">No trips yet. Create your first trip above.</p>}
       </div>
     </div>
   );

@@ -21,7 +21,7 @@ export let VEHICLES = [
 
 export let DRIVERS = [
   { id: "d1", name: "Alex D'Souza", licenseNo: "TS20231144", licenseCategory: "HMV", licenseExpiry: "2027-03-14", contact: "+91 98450 11234", safetyScore: 92, status: "Available" },
-  { id: "d2", name: "Meera Nair", licenseNo: "TS20191029", licenseCategory: "LMV", licenseExpiry: "2026-01-05", contact: "+91 90001 22345", safetyScore: 88, status: "On Trip" },
+  { id: "d2", name: "Arjun Mehta", licenseNo: "TS20191029", licenseCategory: "LMV", licenseExpiry: "2026-01-05", contact: "+91 90001 22345", safetyScore: 88, status: "On Trip" },
   { id: "d3", name: "Ravi Kumar", licenseNo: "TS20180073", licenseCategory: "HMV", licenseExpiry: "2025-11-20", contact: "+91 99887 65544", safetyScore: 64, status: "Suspended" },
   { id: "d4", name: "Fatima Sheikh", licenseNo: "TS20220567", licenseCategory: "HMV", licenseExpiry: "2028-06-30", contact: "+91 93456 78123", safetyScore: 95, status: "Available" },
   { id: "d5", name: "John Mathew", licenseNo: "TS20210981", licenseCategory: "LMV", licenseExpiry: "2026-08-19", contact: "+91 91234 56780", safetyScore: 78, status: "Off Duty" },

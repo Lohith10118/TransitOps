@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { Truck, CheckCircle2, Wrench, Route, Users, Gauge } from "lucide-react";
 import { getDashboardStats, getVehicles, getTrips } from "@/services/api";
 import { KpiCard } from "@/components/dashboard/KpiCard";
@@ -8,9 +9,29 @@ import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
 } from "recharts";
 
-const REGION_OPTIONS = ["All Regions", "Hyderabad", "Vijayawada", "Warangal"];
+import DriverDashboard from "./dashboards/DriverDashboard";
+import SafetyDashboard from "./dashboards/SafetyDashboard";
+import FinanceDashboard from "./dashboards/FinanceDashboard";
 
 export default function DashboardPage() {
+  const { user } = useAuth();
+
+  switch (user?.role) {
+    case "Driver":
+      return <DriverDashboard />;
+    case "Safety Officer":
+      return <SafetyDashboard />;
+    case "Financial Analyst":
+      return <FinanceDashboard />;
+    case "Fleet Manager":
+    default:
+      return <FleetManagerDashboard />;
+  }
+}
+
+const REGION_OPTIONS = ["All Regions", "Hyderabad", "Vijayawada", "Warangal"];
+
+function FleetManagerDashboard() {
   const [stats, setStats] = useState(null);
   const [region, setRegion] = useState("All Regions");
   const [vehicles, setVehicles] = useState([]);

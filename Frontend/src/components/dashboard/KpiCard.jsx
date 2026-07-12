@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useCountUp } from "@/hooks/useCountUp";
 import { cn } from "@/lib/utils";
 
-export function KpiCard({ label, value, suffix = "", icon: Icon, accent = "teal", index = 0 }) {
+export function KpiCard({ label, value, prefix = "", suffix = "", icon: Icon, accent = "teal", index = 0 }) {
   const ref = useRef(null);
   const animated = useCountUp(value, { delay: index * 0.08 });
 
@@ -29,6 +29,7 @@ export function KpiCard({ label, value, suffix = "", icon: Icon, accent = "teal"
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-text-muted">{label}</p>
           <p className={cn("mt-2 font-mono text-3xl font-semibold", accentMap[accent])}>
+            {prefix}
             {animated}
             {suffix}
           </p>
