@@ -14,6 +14,15 @@ import { RouteProgress } from "@/components/trip/RouteProgress";
 import { DispatchTransition } from "@/components/vehicle/StatusBadge";
 import { useAuth } from "@/context/AuthContext";
 
+const INDIAN_STATES = [
+  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
+  "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand",
+  "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur",
+  "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab",
+  "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
+  "Uttar Pradesh", "Uttarakhand", "West Bengal", "Delhi"
+];
+
 const EMPTY_FORM = { source: "", destination: "", vehicleId: "", driverId: "", cargoWeight: "", distance: "" };
 
 const TRIP_VARIANT = { Draft: "neutral", Dispatched: "amber", Completed: "teal", Cancelled: "danger" };
@@ -118,12 +127,20 @@ export default function TripsPage() {
                 <form onSubmit={handleCreate} className="space-y-4">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label>Source</Label>
-                      <Input required value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} />
+                      <Label>Source State</Label>
+                      <select required className="h-10 w-full rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
+                        value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })}>
+                        <option value="">Select source state</option>
+                        {INDIAN_STATES.map((state) => <option key={state} value={state}>{state}</option>)}
+                      </select>
                     </div>
                     <div className="space-y-1.5">
-                      <Label>Destination</Label>
-                      <Input required value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })} />
+                      <Label>Destination State</Label>
+                      <select required className="h-10 w-full rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
+                        value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })}>
+                        <option value="">Select destination state</option>
+                        {INDIAN_STATES.map((state) => <option key={state} value={state}>{state}</option>)}
+                      </select>
                     </div>
                     <div className="space-y-1.5">
                       <Label>Vehicle (available only)</Label>
