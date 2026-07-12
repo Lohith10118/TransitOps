@@ -111,7 +111,7 @@ CREATE TABLE expenses (
     vehicle_id UUID REFERENCES vehicles(id) ON DELETE SET NULL,
     trip_id UUID REFERENCES trips(id) ON DELETE SET NULL,
     maintenance_log_id UUID REFERENCES maintenance_logs(id) ON DELETE SET NULL,
-    type VARCHAR(20) NOT NULL CHECK (type IN ('Toll', 'Maintenance', 'Miscellaneous')),
+    type VARCHAR(20) NOT NULL CHECK (type IN ('Fuel', 'Toll', 'Parking', 'Maintenance', 'Other')),
     amount DECIMAL(12, 2) NOT NULL CHECK (amount > 0),
     description TEXT,
     expense_date DATE NOT NULL DEFAULT CURRENT_DATE,
