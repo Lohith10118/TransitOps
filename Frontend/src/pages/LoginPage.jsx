@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 
 const DEMO_ACCOUNTS = [
   { role: "Fleet Manager", email: "bob@transitops.com" },
-  { role: "Driver", email: "dan@transitops.com" },
+  { role: "Driver", email: "girish@transitops.com" },
   { role: "Safety Officer", email: "sarah@transitops.com" },
   { role: "Financial Analyst", email: "anna@transitops.com" },
 ];
@@ -18,7 +18,7 @@ export default function LoginPage() {
   const { login, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState("bob@transitops.com");
+  const [email, setEmail] = useState("lohith@transitops.com");
   const [password, setPassword] = useState("password123");
   const [formError, setFormError] = useState(null);
 
