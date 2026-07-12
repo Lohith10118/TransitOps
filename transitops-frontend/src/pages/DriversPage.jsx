@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Plus, AlertTriangle } from "lucide-react";
 import { getDrivers, createDriver } from "@/services/api";
 import { DRIVER_STATUSES } from "@/data/mockData";
+import { useSortableData } from "@/hooks/useSortableData";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,6 +29,7 @@ export default function DriversPage() {
   useEffect(load, []);
 
   const filtered = statusFilter === "All" ? drivers : drivers.filter((d) => d.status === statusFilter);
+  const { items: sortedItems, requestSort, sortConfig } = useSortableData(filtered);
 
   async function handleCreate(e) {
     e.preventDefault();
@@ -99,16 +101,28 @@ export default function DriversPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>License</TableHead>
-              <TableHead>Expiry</TableHead>
-              <TableHead>Contact</TableHead>
-              <TableHead>Safety Score</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("name")}>
+                Name {sortConfig?.key === "name" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+              </TableHead>
+              <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("licenseNo")}>
+                License {sortConfig?.key === "licenseNo" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+              </TableHead>
+              <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("licenseExpiry")}>
+                Expiry {sortConfig?.key === "licenseExpiry" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+              </TableHead>
+              <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("contact")}>
+                Contact {sortConfig?.key === "contact" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+              </TableHead>
+              <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("safetyScore")}>
+                Safety Score {sortConfig?.key === "safetyScore" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+              </TableHead>
+              <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("status")}>
+                Status {sortConfig?.key === "status" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filtered.map((d) => (
+            {sortedItems.map((d) => (
               <TableRow key={d.id}>
                 <TableCell>{d.name}</TableCell>
                 <TableCell className="font-mono text-xs">{d.licenseNo} · {d.licenseCategory}</TableCell>

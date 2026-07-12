@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import { getVehicles, getTrips, getFuelLogs, getMaintenance, getExpenses } from "@/services/api";
+import { useSortableData } from "@/hooks/useSortableData";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
@@ -37,6 +38,8 @@ export default function ReportsPage() {
       }
     );
   }, []);
+
+  const { items: sortedRows, requestSort, sortConfig } = useSortableData(rows);
 
   function exportCsv() {
     const header = ["Registration", "Name", "Fuel Efficiency (km/L)", "Operational Cost (₹)", "Revenue (₹)", "ROI (%)"];
@@ -80,15 +83,25 @@ export default function ReportsPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Vehicle</TableHead>
-              <TableHead>Fuel Efficiency</TableHead>
-              <TableHead>Operational Cost</TableHead>
-              <TableHead>Est. Revenue</TableHead>
-              <TableHead>ROI</TableHead>
+              <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("name")}>
+                Vehicle {sortConfig?.key === "name" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+              </TableHead>
+              <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("fuelEfficiency")}>
+                Fuel Efficiency {sortConfig?.key === "fuelEfficiency" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+              </TableHead>
+              <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("operationalCost")}>
+                Operational Cost {sortConfig?.key === "operationalCost" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+              </TableHead>
+              <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("revenue")}>
+                Est. Revenue {sortConfig?.key === "revenue" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+              </TableHead>
+              <TableHead className="cursor-pointer select-none hover:text-text transition-colors" onClick={() => requestSort("roi")}>
+                ROI {sortConfig?.key === "roi" ? (sortConfig.direction === "ascending" ? "▲" : "▼") : ""}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.map((r) => (
+            {sortedRows.map((r) => (
               <TableRow key={r.id}>
                 <TableCell>{r.name} <span className="text-text-muted font-mono text-xs">({r.regNo})</span></TableCell>
                 <TableCell className="font-mono">{r.fuelEfficiency ? `${r.fuelEfficiency} km/L` : "—"}</TableCell>
