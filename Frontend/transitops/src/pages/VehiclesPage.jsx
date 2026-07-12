@@ -1,0 +1,144 @@
+import { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
+import { getVehicles, createVehicle } from "@/services/api";
+import { VEHICLE_STATUSES } from "@/data/mockData";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card } from "@/components/ui/card";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { StatusBadge } from "@/components/vehicle/StatusBadge";
+
+const EMPTY_FORM = { regNo: "", name: "", type: "Van", maxLoad: "", odometer: "0", cost: "", region: "Hyderabad" };
+
+export default function VehiclesPage() {
+  const [vehicles, setVehicles] = useState([]);
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [error, setError] = useState(null);
+
+  function load() { getVehicles().then(setVehicles); }
+  useEffect(load, []);
+
+  const filtered = statusFilter === "All" ? vehicles : vehicles.filter((v) => v.status === statusFilter);
+
+  async function handleCreate(e) {
+    e.preventDefault();
+    setError(null);
+    try {
+      await createVehicle({
+        regNo: form.regNo, name: form.name, type: form.type,
+        maxLoad: Number(form.maxLoad) || 0, odometer: Number(form.odometer) || 0,
+        cost: Number(form.cost) || 0, region: form.region,
+      });
+      setOpen(false);
+      setForm(EMPTY_FORM);
+      load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-semibold text-text">Vehicle Registry</h1>
+          <p className="text-sm text-text-muted">Master list of fleet assets and their lifecycle status.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-9 rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
+          >
+            <option>All</option>
+            {VEHICLE_STATUSES.map((s) => <option key={s}>{s}</option>)}
+          </select>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button><Plus className="h-4 w-4" /> Register vehicle</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Register a vehicle</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleCreate} className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label>Registration number</Label>
+                    <Input required value={form.regNo} onChange={(e) => setForm({ ...form, regNo: e.target.value })} placeholder="TS-09-AB-1204" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Name / model</Label>
+                    <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Van-05" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Type</Label>
+                    <select
+                      className="h-10 w-full rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
+                      value={form.type}
+                      onChange={(e) => setForm({ ...form, type: e.target.value })}
+                    >
+                      {["Van", "Truck", "Bus"].map((t) => <option key={t}>{t}</option>)}
+                    </select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Max load (kg)</Label>
+                    <Input required type="number" value={form.maxLoad} onChange={(e) => setForm({ ...form, maxLoad: e.target.value })} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Acquisition cost (₹)</Label>
+                    <Input required type="number" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Region</Label>
+                    <Input required value={form.region} onChange={(e) => setForm({ ...form, region: e.target.value })} />
+                  </div>
+                </div>
+                {error && <p className="text-sm text-danger">{error}</p>}
+                <DialogFooter>
+                  <Button type="submit">Save vehicle</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
+
+      <Card>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Reg. Number</TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Max Load</TableHead>
+              <TableHead>Odometer</TableHead>
+              <TableHead>Region</TableHead>
+              <TableHead>Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.map((v) => (
+              <TableRow key={v.id}>
+                <TableCell className="font-mono text-xs">{v.regNo}</TableCell>
+                <TableCell>{v.name}</TableCell>
+                <TableCell>{v.type}</TableCell>
+                <TableCell className="font-mono">{v.maxLoad ? `${v.maxLoad} kg` : "—"}</TableCell>
+                <TableCell className="font-mono">{v.odometer.toLocaleString()} km</TableCell>
+                <TableCell>{v.region}</TableCell>
+                <TableCell><StatusBadge status={v.status} kind="vehicle" /></TableCell>
+              </TableRow>
+            ))}
+            {filtered.length === 0 && (
+              <TableRow><TableCell colSpan={7} className="py-8 text-center text-text-muted">No vehicles match this filter.</TableCell></TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </Card>
+    </div>
+  );
+}
