@@ -21,13 +21,24 @@ npm run dev       # http://localhost:5173
 npm run build     # production build to /dist
 ```
 
+## Backend URL configuration
+
+Set the backend base URL in a local `.env` file in the Frontend folder:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:5000
+```
+
+If `VITE_API_BASE_URL` is not set, the frontend keeps using relative `/api`
+requests and relies on the Vite dev proxy.
+
 ## Demo logins (password: `demo1234` for all)
 
-| Role | Email |
-|---|---|
-| Fleet Manager | fleet@transitops.io |
-| Driver | driver@transitops.io |
-| Safety Officer | safety@transitops.io |
+| Role              | Email                 |
+| ----------------- | --------------------- |
+| Fleet Manager     | fleet@transitops.io   |
+| Driver            | driver@transitops.io  |
+| Safety Officer    | safety@transitops.io  |
 | Financial Analyst | finance@transitops.io |
 
 The login page has one-click buttons that fill these in for you.
@@ -84,15 +95,15 @@ whatever you haven't migrated yet.
 
 ## The animation set (per your brief)
 
-| Feature | Where | How |
-|---|---|---|
-| Road + driving truck + glowing headlights + drifting clouds + logo fade + card slide-up | `pages/LoginPage.jsx` | GSAP timeline |
-| KPI count-up numbers, staggered card fade-in | `components/dashboard/KpiCard.jsx` | GSAP tween + stagger |
-| Fleet Health animated bars | `components/dashboard/FleetHealthBar.jsx` | Radix Progress + CSS transition |
-| Dispatch: Available -> Loading... -> Moving... -> On Trip | `components/vehicle/StatusBadge.jsx` (`DispatchTransition`) | timed state machine |
-| Trip route with a moving truck icon | `components/trip/RouteProgress.jsx` | GSAP `x` tween along the track |
-| Maintenance gear rotation | `components/maintenance/GearSpinner.jsx` | GSAP infinite rotate |
-| Self-drawing charts | `pages/DashboardPage.jsx`, `pages/ReportsPage.jsx` | Recharts built-in animation |
+| Feature                                                                                 | Where                                                       | How                             |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------- |
+| Road + driving truck + glowing headlights + drifting clouds + logo fade + card slide-up | `pages/LoginPage.jsx`                                       | GSAP timeline                   |
+| KPI count-up numbers, staggered card fade-in                                            | `components/dashboard/KpiCard.jsx`                          | GSAP tween + stagger            |
+| Fleet Health animated bars                                                              | `components/dashboard/FleetHealthBar.jsx`                   | Radix Progress + CSS transition |
+| Dispatch: Available -> Loading... -> Moving... -> On Trip                               | `components/vehicle/StatusBadge.jsx` (`DispatchTransition`) | timed state machine             |
+| Trip route with a moving truck icon                                                     | `components/trip/RouteProgress.jsx`                         | GSAP `x` tween along the track  |
+| Maintenance gear rotation                                                               | `components/maintenance/GearSpinner.jsx`                    | GSAP infinite rotate            |
+| Self-drawing charts                                                                     | `pages/DashboardPage.jsx`, `pages/ReportsPage.jsx`          | Recharts built-in animation     |
 
 ## Design tokens
 

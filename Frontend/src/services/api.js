@@ -4,6 +4,16 @@
 
 class ApiError extends Error {}
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+
+function withBaseUrl(path) {
+  if (!API_BASE_URL) {
+    return path;
+  }
+
+  return `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 async function request(url, options = {}) {
   const headers = {
     "Content-Type": "application/json",
@@ -23,7 +33,7 @@ async function request(url, options = {}) {
     }
   }
 
-  const response = await fetch(url, { ...options, headers });
+  const response = await fetch(withBaseUrl(url), { ...options, headers });
   const data = await response.json();
 
   if (!response.ok) {
