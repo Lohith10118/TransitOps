@@ -1,422 +1,253 @@
-# 🚛 TransitOps – Smart Transport Operations Platform
+# TransitOps
 
-<div align="center">
+Smart Transport Operations Platform for fleet, driver, trip, maintenance, fuel, expense, and analytics workflows.
 
-![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)
-![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=node.js)
-![sql](https://img.shields.io/badge/sql-Database-47A248?style=for-the-badge&logo=sql)
-![JWT](https://img.shields.io/badge/JWT-Authentication-000000?style=for-the-badge&logo=jsonwebtokens)
-![TailwindCSS](https://img.shields.io/badge/TailwindCSS-38BDF8?style=for-the-badge&logo=tailwindcss)
+This repository is a two-app workspace:
 
-### 🚚 Smart Fleet & Transport Management Platform
+- Backend: Node.js + Express + PostgreSQL
+- Frontend: React + Vite + Tailwind CSS
 
-Manage vehicles, drivers, trips, maintenance, fuel, expenses, and analytics from one centralized dashboard.
+## What TransitOps Covers
 
-</div>
+- Authentication with JWT and role-based access control
+- Vehicle registry and status lifecycle
+- Driver management with license and safety checks
+- Trip lifecycle management with dispatch and completion rules
+- Maintenance workflows with vehicle status automation
+- Fuel and expense tracking
+- Dashboard and analytics endpoints for operational visibility
 
----
+## Roles
 
-# 📖 Overview
+- fleet_manager
+- driver
+- safety_officer
+- financial_analyst
 
-TransitOps is a modern Transport Operations Management System developed to digitize fleet operations for logistics companies.
+## Trip Lifecycle
 
-The platform replaces manual spreadsheets and logbooks with a centralized system that manages:
-
-- Vehicle Registry
-- Driver Management
-- Trip Dispatch
-- Maintenance
-- Fuel Tracking
-- Expense Management
-- Reports & Analytics
-- Role-Based Access Control (RBAC)
-
----
-
-# ✨ Features
-
-## 🔐 Authentication
-
-- Secure Login
-- JWT Authentication
-- Password Encryption
-- Protected Routes
-- Role-Based Access Control (RBAC)
-
----
-
-## 🚛 Vehicle Management
-
-- Add Vehicle
-- Update Vehicle
-- Delete Vehicle
-- Vehicle Status Tracking
-- Vehicle Capacity
-- Odometer Tracking
-- Acquisition Cost
-
-### Vehicle Status
-
-- Available
-- On Trip
-- In Shop
-- Retired
-
----
-
-## 👨‍✈️ Driver Management
-
-- Add Driver
-- Update Driver
-- Delete Driver
-- Safety Score
-- License Expiry Tracking
-- Driver Availability
-
-### Driver Status
-
-- Available
-- On Trip
-- Off Duty
-- Suspended
-
----
-
-## 📦 Trip Management
-
-Create transport trips by selecting:
-
-- Source
-- Destination
-- Vehicle
-- Driver
-- Cargo Weight
-- Planned Distance
-
-### Trip Lifecycle
-
-```
-Draft
-   │
-   ▼
-Dispatched
-   │
-   ▼
-Completed
-```
+Draft -> Dispatched -> Completed
 
 or
 
-```
-Draft
-   │
-   ▼
-Cancelled
-```
+Draft -> Cancelled
 
----
+Important rule: only Dispatched trips can be completed.
 
-## 🔧 Maintenance
+## Repository Structure
 
-- Create Maintenance Logs
-- Close Maintenance
-- Service History
-- Vehicle Status Automation
+TransitOps/
+Backend/
+database/
+schema.sql
+seed.sql
+run-sql.js
+src/
+app.js
+server.js
+controllers/
+services/
+repositories/
+routes/
+Frontend/
+src/
+pages/
+components/
+services/
+context/
 
----
+## Tech Stack
 
-## ⛽ Fuel & Expense Management
+Backend
 
-### Fuel Logs
+- Node.js 18+
+- Express
+- PostgreSQL (pg)
+- JWT (jsonwebtoken)
+- bcryptjs
+- Zod validation
 
-- Fuel Quantity
-- Fuel Cost
-- Fuel Date
+Frontend
 
-### Expenses
-
-- Toll
-- Maintenance
-- Miscellaneous
-
-Automatic Operational Cost Calculation
-
-```
-Operational Cost
-
-=
-
-Fuel Cost
-
-+
-
-Maintenance Cost
-```
-
----
-
-## 📊 Dashboard
-
-View real-time KPIs
-
-- Active Vehicles
-- Available Vehicles
-- Vehicles in Maintenance
-- Active Trips
-- Pending Trips
-- Drivers On Duty
-- Fleet Utilization
-
----
-
-## 📈 Reports & Analytics
-
-Generate analytics for
-
-- Fuel Efficiency
-- Fleet Utilization
-- Operational Cost
-- Vehicle ROI
-
-Formula
-
-```
-ROI
-
-=
-
-Revenue - (Fuel + Maintenance)
-
---------------------------------
-
-Acquisition Cost
-```
-
-Supports
-
-- CSV Export
-- PDF Export (Optional)
-
----
-
-# ✅ Business Rules
-
-### Vehicle
-
-- Registration Number must be unique.
-- Retired vehicles cannot be dispatched.
-- Vehicles under maintenance cannot be dispatched.
-
-### Driver
-
-- Driver license must be valid.
-- Suspended drivers cannot be assigned.
-
-### Trip
-
-- Cargo weight cannot exceed vehicle capacity.
-- Driver already on a trip cannot be assigned.
-- Vehicle already on a trip cannot be assigned.
-
-### Automatic Status Updates
-
-Dispatch Trip
-
-```
-Vehicle → On Trip
-
-Driver → On Trip
-```
-
-Complete Trip
-
-```
-Vehicle → Available
-
-Driver → Available
-```
-
-Cancel Trip
-
-```
-Vehicle → Available
-
-Driver → Available
-```
-
-Maintenance
-
-```
-Vehicle → In Shop
-```
-
-Close Maintenance
-
-```
-Vehicle → Available
-```
-
----
-
-# 🗄️ Database Schema
-
-```
-Users
-│
-├── Roles
-│
-├── Vehicles
-│
-├── Drivers
-│
-├── Trips
-│
-├── Maintenance Logs
-│
-├── Fuel Logs
-│
-└── Expenses
-```
-
----
-
-# 🏗️ Project Structure
-
-```
-TransitOps
-│
-├── client
-│   ├── src
-│   │   ├── components
-│   │   ├── pages
-│   │   ├── layouts
-│   │   ├── hooks
-│   │   ├── services
-│   │   ├── utils
-│   │   └── assets
-│
-├── server
-│   ├── controllers
-│   ├── routes
-│   ├── middleware
-│   ├── models
-│   ├── services
-│   ├── config
-│   └── utils
-│
-└── README.md
-```
-
----
-
-# ⚙️ Tech Stack
-
-## Frontend
-
-- React.js
+- React 19
 - Vite
-- Tailwind CSS
-- React Router
-- Axios
+- Tailwind CSS v4
+- Radix UI primitives
 - Recharts
 
-## Backend
+## Prerequisites
 
-- Node.js
-- Express.js
-- JWT
-- Bcrypt
+- Node.js 18 or newer
+- npm 9+
+- PostgreSQL 13+
 
-## Database
+## Environment Setup
 
-- sql
-- Mongoose
+Create Backend/.env with values for your database and JWT.
 
----
+Example:
 
-# 🚀 Installation
-
-## Clone Repository
-
-```bash
-git clone https://github.com/yourusername/TransitOps.git
-
-cd TransitOps
-```
-
----
-
-## Install Frontend
-
-```bash
-cd client
-
-npm install
-
-npm run dev
-```
-
----
-
-## Install Backend
-
-```bash
-cd server
-
-npm install
-
-npm run dev
-```
-
----
-
-## Environment Variables
-
-Create a `.env` file inside the server directory.
-
-```env
 PORT=5000
+NODE_ENV=development
 
-MONGO_URI=your_sql_connection
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=postgres
+DB_NAME=transitops
+DB_SSL=false
+DB_MAX_CONNECTIONS=20
 
-JWT_SECRET=your_secret_key
-```
+JWT_SECRET=change_this_to_a_long_random_secret
+JWT_EXPIRES_IN=7d
 
----
+Alternative:
 
-# 📸 Screenshots
+- You can use DATABASE_URL instead of DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME.
 
-> Add your application screenshots here.
+## Install Dependencies
 
-### Dashboard
+From project root:
 
-```
-/screenshots/dashboard.png
-```
+1. cd Backend
+2. npm install
+3. cd ../Frontend
+4. npm install
 
-### Vehicle Management
+## Database Commands
 
-```
-/screenshots/vehicles.png
-```
+Run from Backend folder.
 
-### Driver Management
+Initialize schema (drops and recreates all tables):
 
-```
-/screenshots/drivers.png
-```
+npm run schema
 
-### Trip Management
+Seed data:
 
-```
-/screenshots/trips.png
-```
+npm run seed
 
-### Reports
+Full reset + seed:
 
-```
-/screenshots/reports.png
-```
+npm run schema
+npm run seed
+
+Direct SQL runner usage:
+
+node database/run-sql.js database/schema.sql
+node database/run-sql.js database/seed.sql
+
+## Run the Apps
+
+Start backend (port 5000 by default):
+
+cd Backend
+npm run dev
+
+Start frontend (Vite dev server):
+
+cd Frontend
+npm run dev
+
+Frontend is configured to proxy /api to http://127.0.0.1:5000.
+
+## Health Check
+
+Backend health endpoint:
+
+GET /api/health
+
+## Authentication Endpoints
+
+- POST /api/auth/register
+- POST /api/auth/login
+- POST /api/login
+- GET /api/auth/me
+
+Most API routes require Authorization: Bearer <token>.
+
+## Primary API Areas
+
+- /api/vehicles
+- /api/drivers
+- /api/trips
+- /api/maintenance
+- /api/fuel and /api/fuel-logs
+- /api/expenses
+- /api/dashboard and /api/dashboard-stats
+- /api/analytics and /api/reports
+
+## Seeded Users
+
+Default password for seeded users in seed.sql:
+
+password123
+
+Sample seeded emails:
+
+- lohith@transitops.com
+- akhil@transitops.com
+- sarah@transitops.com
+- anna@transitops.com
+- girish@transitops.com
+
+## Backend Scripts
+
+Defined in Backend/package.json:
+
+- npm run start: start server with node
+- npm run dev: start server with nodemon
+- npm run test: run Jest tests
+- npm run schema: execute database/schema.sql
+- npm run seed: execute database/seed.sql
+
+## Frontend Scripts
+
+Defined in Frontend/package.json:
+
+- npm run dev
+- npm run build
+- npm run preview
+- npm run lint
+
+## Common Issues and Fixes
+
+1. npm run dev fails in Backend
+
+- Verify Backend/.env exists and DB credentials are correct.
+- Confirm PostgreSQL is reachable.
+- Run npm run schema then npm run seed.
+
+2. Seed fails with column does not exist
+
+- Ensure schema is up-to-date first: npm run schema
+- Then rerun seed: npm run seed
+
+3. 400 Cannot complete trip. Status must be Dispatched
+
+- This is expected business logic.
+- A Cancelled or Draft trip cannot be completed.
+
+4. Frontend cannot reach API
+
+- Confirm backend is running on port 5000.
+- Confirm Frontend/vite.config.js proxy target remains http://127.0.0.1:5000.
+
+## Testing
+
+Run backend tests:
+
+cd Backend
+npm test
+
+## Notes
+
+- Database schema is managed by SQL files under Backend/database.
+- run-sql.js executes a full SQL file in one go.
+- seed.sql is idempotent for many records through ON CONFLICT clauses.
+
+## License
+
+For hackathon and educational usage. Add your preferred license if publishing this project.
 
 ---
 
@@ -436,12 +267,12 @@ JWT_SECRET=your_secret_key
 
 # 👥 Team
 
-| Name | Responsibility |
-|------|----------------|
-| Member 1 | Authentication & Dashboard |
+| Name     | Responsibility              |
+| -------- | --------------------------- |
+| Member 1 | Authentication & Dashboard  |
 | Member 2 | Vehicle & Driver Management |
-| Member 3 | Trip & Maintenance |
-| Member 4 | Fuel, Expenses & Reports |
+| Member 3 | Trip & Maintenance          |
+| Member 4 | Fuel, Expenses & Reports    |
 
 ---
 
