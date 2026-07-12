@@ -1,11 +1,190 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>TransitOps - Login</title>
+    <meta name="description" content="Sign in to TransitOps - Smart Transport Operations Platform">
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
+
 <body>
-    
+    <div class="layout-container">
+        <!-- Left Panel -->
+        <div class="left-panel">
+            <div class="brand-section">
+                <svg class="logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="2" width="20" height="20" rx="4" stroke="#F59E0B" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M7 2V22M12 2V22M17 2V22" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" />
+                    <path d="M2 7H22M2 12H22M2 17H22" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <h1 class="brand-name">TransitOps</h1>
+                <p class="brand-tagline" data-i18n="tagline">Smart Transport Operations Platform</p>
+            </div>
+
+            <div class="roles-section">
+                <h2 class="roles-title" data-i18n="oneLogin">One login, four roles:</h2>
+                <ul class="roles-list">
+                    <li><span class="bullet"></span><span data-i18n="roleFleet">Fleet Manager</span></li>
+                    <li><span class="bullet"></span><span data-i18n="roleDispatcher">Dispatcher</span></li>
+                    <li><span class="bullet"></span><span data-i18n="roleSafety">Safety Officer</span></li>
+                    <li><span class="bullet"></span><span data-i18n="roleFinance">Financial Analyst</span></li>
+                </ul>
+            </div>
+
+            <div class="footer-text" data-i18n="footer">
+                TRANSITOPS &copy; 2026 &middot; RBAC EWA
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-panel">
+            <div class="lang-selector-container">
+                <select id="lang-select" onchange="changeLanguage(this.value)">
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                    <option value="hi">हिंदी (Hindi)</option>
+                </select>
+            </div>
+            <div class="login-container">
+                <div class="login-header">
+                    <h2 data-i18n="signInTitle">Sign in to your account</h2>
+                    <p data-i18n="signInSubtitle">Enter your credentials to continue</p>
+                </div>
+
+                <form class="login-form">
+                    <div class="form-group">
+                        <label for="email" data-i18n="emailLabel">EMAIL</label>
+                        <input type="email" id="email" placeholder="Raven.k@transitops.in" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" data-i18n="passwordLabel">PASSWORD</label>
+                        <input type="password" id="password" placeholder="••••••••" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="role" data-i18n="roleLabel">ROLE (RBAC)</label>
+                        <select id="role" required>
+                            <option value="dispatcher" data-i18n="roleDispatcher">Dispatcher</option>
+                            <option value="fleet-manager" data-i18n="roleFleet">Fleet Manager</option>
+                            <option value="safety-officer" data-i18n="roleSafety">Safety Officer</option>
+                            <option value="financial-analyst" data-i18n="roleFinance">Financial Analyst</option>
+                        </select>
+                    </div>
+
+                    <div class="form-actions">
+                        <label class="remember-me">
+                            <input type="checkbox" checked>
+                            <span class="checkmark"></span>
+                            <span data-i18n="rememberMe">Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-password" data-i18n="forgotPassword">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="submit-btn" data-i18n="signInBtn">Sign In</button>
+                </form>
+
+                <div class="access-info">
+                    <h3 data-i18n="accessScoped">Access is scoped by role after login:</h3>
+                    <ul>
+                        <li><strong>&bull; <span data-i18n="roleFleet">Fleet Manager</span></strong> &rarr; <span
+                                data-i18n="fleetAccess">Fleet, Maintenance</span></li>
+                        <li><strong>&bull; <span data-i18n="roleDispatcher">Dispatcher</span></strong> &rarr; <span
+                                data-i18n="dispatcherAccess">Dashboard, Trips</span></li>
+                        <li><strong>&bull; <span data-i18n="roleSafety">Safety Officer</span></strong> &rarr; <span
+                                data-i18n="safetyAccess">Drivers, Compliance</span></li>
+                        <li><strong>&bull; <span data-i18n="roleFinance">Financial Analyst</span></strong> &rarr; <span
+                                data-i18n="financeAccess">Fuel & Expenses, Analytics</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                tagline: "Smart Transport Operations Platform",
+                oneLogin: "One login, four roles:",
+                roleFleet: "Fleet Manager",
+                roleDispatcher: "Dispatcher",
+                roleSafety: "Safety Officer",
+                roleFinance: "Financial Analyst",
+                footer: "TRANSITOPS © 2026 · RBAC EWA",
+                signInTitle: "Sign in to your account",
+                signInSubtitle: "Enter your credentials to continue",
+                emailLabel: "EMAIL",
+                passwordLabel: "PASSWORD",
+                roleLabel: "ROLE (RBAC)",
+                rememberMe: "Remember me",
+                forgotPassword: "Forgot password?",
+                signInBtn: "Sign In",
+                accessScoped: "Access is scoped by role after login:",
+                fleetAccess: "Fleet, Maintenance",
+                dispatcherAccess: "Dashboard, Trips",
+                safetyAccess: "Drivers, Compliance",
+                financeAccess: "Fuel & Expenses, Analytics"
+            },
+            hi: {
+                tagline: "स्मार्ट ट्रांसपोर्ट ऑपरेशंस प्लेटफॉर्म",
+                oneLogin: "एक लॉगिन, चार भूमिकाएँ:",
+                roleFleet: "फ्लीट मैनेजर",
+                roleDispatcher: "डिस्पैचर",
+                roleSafety: "सुरक्षा अधिकारी",
+                roleFinance: "वित्तीय विश्लेषक",
+                footer: "TRANSITOPS © 2026 · RBAC EWA",
+                signInTitle: "अपने खाते में साइन इन करें",
+                signInSubtitle: "जारी रखने के लिए अपनी साख दर्ज करें",
+                emailLabel: "ईमेल",
+                passwordLabel: "पासवर्ड",
+                roleLabel: "भूमिका (RBAC)",
+                rememberMe: "मुझे याद रखें",
+                forgotPassword: "पासवर्ड भूल गए?",
+                signInBtn: "साइन इन करें",
+                accessScoped: "लॉगिन के बाद भूमिका के अनुसार पहुँच:",
+                fleetAccess: "फ्लीट, रखरखाव",
+                dispatcherAccess: "डैशबोर्ड, यात्राएं",
+                safetyAccess: "ड्राइवर, अनुपालन",
+                financeAccess: "ईंधन और व्यय, एनालिटिक्स"
+            },
+            te: {
+                tagline: "స్మార్ట్ రవాణా కార్యకలాపాల వేదిక",
+                oneLogin: "ఒక లాగిన్, నాలుగు పాత్రలు:",
+                roleFleet: "ఫ్లీట్ మేనేజర్",
+                roleDispatcher: "డిస్పాచర్",
+                roleSafety: "భద్రతా అధికారి",
+                roleFinance: "ఆర్థిక విశ్లేషకుడు",
+                footer: "TRANSITOPS © 2026 · RBAC EWA",
+                signInTitle: "మీ ఖాతాకు సైన్ ఇన్ చేయండి",
+                signInSubtitle: "కొనసాగించడానికి మీ వివరాలను నమోదు చేయండి",
+                emailLabel: "ఇమెయిల్",
+                passwordLabel: "పాస్‌వర్డ్",
+                roleLabel: "పాత్ర (RBAC)",
+                rememberMe: "నన్ను గుర్తుంచుకో",
+                forgotPassword: "పాస్‌వర్డ్ మర్చిపోయారా?",
+                signInBtn: "సైన్ ఇన్ చేయండి",
+                accessScoped: "లాగిన్ తర్వాత పాత్ర ద్వారా యాక్సెస్:",
+                fleetAccess: "ఫ్లీట్, నిర్వహణ",
+                dispatcherAccess: "డాష్‌బోర్డ్, ప్రయాణాలు",
+                safetyAccess: "డ్రైవర్లు, సమ్మతి",
+                financeAccess: "ఇంధనం & ఖర్చులు, విశ్లేషణలు"
+            }
+        };
+
+        function changeLanguage(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+            document.documentElement.lang = lang;
+        }
+    </script>
 </body>
+
 </html>
