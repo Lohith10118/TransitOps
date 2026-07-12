@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { Settings, Shield, Users, Save, CheckCircle2 } from "lucide-react";
+import { Settings, Shield, Save, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -63,27 +62,29 @@ export default function SettingsPage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="timezone">Default Timezone</Label>
-                <Select
-                  options={[
-                    { value: "utc", label: "UTC" },
-                    { value: "est", label: "EST" },
-                    { value: "pst", label: "PST" },
-                  ]}
-                  value="utc"
-                  onChange={() => {}}
-                />
+                <select
+                  id="timezone"
+                  defaultValue="ist"
+                  className="h-10 w-full rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
+                >
+                  <option value="ist">IST (India Standard Time)</option>
+                  <option value="utc">UTC</option>
+                  <option value="est">EST</option>
+                  <option value="pst">PST</option>
+                </select>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="currency">Currency</Label>
-                <Select
-                  options={[
-                    { value: "usd", label: "USD ($)" },
-                    { value: "eur", label: "EUR (€)" },
-                    { value: "gbp", label: "GBP (£)" },
-                  ]}
-                  value="usd"
-                  onChange={() => {}}
-                />
+                <select
+                  id="currency"
+                  defaultValue="inr"
+                  className="h-10 w-full rounded-lg border border-hairline bg-surface-raised px-3 text-sm text-text"
+                >
+                  <option value="inr">INR (₹)</option>
+                  <option value="usd">USD ($)</option>
+                  <option value="eur">EUR (€)</option>
+                  <option value="gbp">GBP (£)</option>
+                </select>
               </div>
             </CardContent>
           </Card>
@@ -122,14 +123,18 @@ export default function SettingsPage() {
                         </TableCell>
                         <TableCell className="text-text-muted">{user.email}</TableCell>
                         <TableCell>
-                          <Select
-                            options={ROLES.map((r) => ({ value: r, label: r }))}
+                          <select
                             value={user.role}
-                            onChange={(val) => handleRoleChange(user.id, val)}
-                          />
+                            onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                            className="h-9 rounded-lg border border-hairline bg-surface-raised px-2 text-sm text-text transition-colors hover:border-teal/30"
+                          >
+                            {ROLES.map((r) => (
+                              <option key={r} value={r}>{r}</option>
+                            ))}
+                          </select>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="success">Active</Badge>
+                          <Badge variant="teal">Active</Badge>
                         </TableCell>
                       </TableRow>
                     ))}

@@ -11,6 +11,7 @@ const badgeVariants = cva(
         amber: "bg-amber-dim text-amber border-amber/30",
         danger: "bg-danger-dim text-danger border-danger/30",
         violet: "bg-surface-raised text-violet border-violet/30",
+        success: "bg-teal-dim text-teal border-teal/30",
       },
     },
     defaultVariants: { variant: "neutral" },
